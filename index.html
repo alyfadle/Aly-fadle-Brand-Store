@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-accent="gold">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>براند ستور — دفتر الآجل الذكي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @font-face { font-family: 'Cairo'; src: url('fonts/Cairo.ttf') format('truetype'); font-weight: 200 1000; font-display: swap; }
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #111b2e;
+      --bg-card: #162238;
+      --bg-elevated: #1e2d4a;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: rgba(148, 163, 184, 0.16);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --secondary-accent: #38bdf8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: rgba(15, 23, 42, 0.12);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-accent="gold"] {
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --secondary-accent: #38bdf8;
+    }
+
+    html[data-accent="emerald"] {
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --secondary-accent: #34d399;
+    }
+
+    html[data-accent="royal"] {
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --secondary-accent: #60a5fa;
+    }
+
+    html[data-accent="crimson"] {
+      --accent: #f43f5e;
+      --accent-soft: rgba(244, 63, 94, 0.15);
+      --secondary-accent: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* شاشة الدخول والترحيب */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, var(--accent-soft), transparent 60%), var(--bg-primary);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.45s ease;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-logo-box {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 12px;
+      border-radius: 22px;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* الهيكل الرئيسي للتطبيق */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 92px;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .top-mini-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-weight: 800;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .top-mini-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .top-brand h1 {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .container {
+      padding: 16px;
+    }
+
+    /* كارت الملخص */
+    .hero-summary {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      animation: fadeSlideUp 0.35s ease;
+    }
+
+    .hero-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0 14px;
+      transition: transform 0.25s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-box small {
+      color: var(--text-secondary);
+      font-size: 11px;
+      display: block;
+    }
+
+    .stat-box strong {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* البحث والأقسام */
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #090d16;
+      border-color: var(--accent);
+    }
+
+    /* بطاقة العميل والدين */
+    .debt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .debt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.35s ease both;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .debt-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .debt-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .debt-name {
+      font-size: 16px;
+      font-weight: 800;
+      transition: color 0.2s ease;
+    }
+
+    .debt-card:hover .debt-name {
+      color: var(--accent);
+    }
+
+    .debt-cat {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .debt-amount {
+      text-align: left;
+    }
+
+    .debt-amount strong {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+    }
+
+    .debt-amount small {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .debt-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 12px;
+    }
+
+    .badge-due {
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+
+    .due-ok {
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--success);
+    }
+
+    .due-today {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--accent);
+    }
+
+    .due-late {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+    }
+
+    .debt-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #090d16;
+    }
+
+    .btn-success {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--success);
+    }
+
+    .btn-edit {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--secondary-accent);
+    }
+
+    .btn-whatsapp {
+      background: rgba(34, 197, 94, 0.16);
+      color: #22c55e;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--danger);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    /* النماذج والإعدادات */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    .panel h2 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .theme-swatches {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-plus {
+      width: 48px;
+      height: 48px;
+      margin: -18px auto 0;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #090d16;
+      font-size: 24px;
+      font-weight: 800;
+      border: 3px solid var(--bg-secondary);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* نافذة منبثقة (Modal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- رسالة تنبيه -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- شاشة الترحيب وتسجيل الدخول -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div class="brand-header">
+        <div class="brand-logo-box" id="authLogoBox">BS</div>
+        <div class="brand-title" id="authStoreName">براند ستور</div>
+        <div class="brand-sub" id="authStoreSub">أهلاً بك في نظام إدارة الآجل والديون الذكي</div>
+      </div>
+
+      <form id="pinForm" class="hidden">
+        <div class="form-group"><label>رمز PIN</label><input type="password" inputmode="numeric" id="pinInput" class="input" maxlength="8" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px">دخول</button>
+        <button type="button" id="usePassBtn" class="btn btn-outline" style="width:100%;margin-top:8px">الدخول بكلمة المرور</button>
+      </form>
+      <button type="button" id="bioBtn" class="btn btn-outline hidden" style="width:100%;margin-bottom:12px">🔓 الدخول بالبصمة</button>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>اسم المستخدم</label>
+          <input type="text" id="loginUser" class="input" placeholder="مثال: admin" required />
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="loginPass" class="input" placeholder="أدخل كلمة المرور" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14px;">
+          دخول إلى النظام
+        </button>
+      </form>
+
+    </div>
+  </section>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="mainApp" class="app-shell hidden">
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="top-mini-logo" id="headerLogoBox">BS</div>
+        <div>
+          <h1 id="headerStoreName">براند ستور</h1>
+          <span id="headerStoreLocation">اسطنها • إدارة الحسابات</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="تبديل ليلي/نهاري">☀️</button>
+        <button type="button" class="icon-btn" id="quickExportBtn" title="تصدير نسخة احتياطية">💾</button>
+        <button type="button" class="icon-btn" id="lockAppBtn" title="قفل التطبيق">🔒</button>
+      </div>
+    </header>
+
+    <!-- تبويب الرئيسية -->
+    <main id="tabHome" class="container">
+      <div class="hero-summary">
+        <div class="hero-label">إجمالي الديون المستحقة حالياً</div>
+        <div class="hero-amount" id="totalDebtsAmount">0.00 ج.م</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <small>المحصّل اليوم</small>
+            <strong id="collectedTodayAmount" style="color: var(--success);">0.00 ج.م</strong>
+          </div>
+          <div class="stat-box">
+            <small>ديون متأخرة / مستحقة</small>
+            <strong id="overdueCountText" style="color: var(--danger);">0 عملاء</strong>
+          </div>
+        </div>
+      </div>
+
+      <input type="text" id="searchInput" class="search-box" placeholder="ابحث باسم العميل، رقم الهاتف، أو الملاحظات..." />
+
+      <div class="chips-row" id="categoryChips"></div>
+
+      <div class="debt-list" id="debtsContainer"></div>
+    </main>
+
+    <!-- تبويب إضافة دين جديد -->
+    <section id="tabAdd" class="container hidden">
+      <div class="panel">
+        <h2>إضافة عملية آجل / دين جديد</h2>
+        <form id="addDebtForm">
+          <div class="form-group">
+            <label>اسم العميل *</label>
+            <input type="text" id="debtCustomer" class="input" list="custList" autocomplete="off" placeholder="الاسم الثلاثي للعميل" required />
+            <datalist id="custList"></datalist>
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف (واتساب)</label>
+            <div style="display:flex;gap:8px"><input type="tel" id="debtPhone" class="input" placeholder="01xxxxxxxxx" /><button type="button" id="pickContactBtn" class="btn btn-edit" title="من جهات الاتصال">📇</button></div>
+          </div>
+          <div class="form-group">
+            <label>القسم *</label>
+            <select id="debtCategory" class="input"></select>
+          </div>
+          <div class="form-group">
+            <label>المبلغ المستحق (ج.م) *</label>
+            <input type="number" step="0.01" min="0.01" id="debtAmount" class="input" placeholder="0.00" required />
+          </div>
+          <div class="form-group">
+            <label>تاريخ الاستحقاق *</label>
+            <input type="date" id="debtDueDate" class="input" required />
+          </div>
+          <div class="form-group">
+            <label>ملاحظات / تفاصيل العملية</label>
+            <textarea id="debtNotes" rows="2" placeholder="مثال: شاشة لابتوب، تحويل محفظة، صيانة..."></textarea>
+          </div>
+          <div id="addExtra"></div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 14px;">
+            حفظ الدين في الدفتر
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- تبويب اليومية والسجل -->
+    <section id="tabLedger" class="container hidden">
+      <div class="panel" id="reportsBox"></div>
+      <div class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <h2 style="margin: 0;">سجل الحركات والتحصيل</h2>
+          <button type="button" id="closeDayBtn" class="btn btn-primary">تقفيل اليومية</button>
+        </div>
+        <div id="activityLogList" style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;"></div>
+      </div>
+    </section>
+
+    <!-- تبويب النسخ الاحتياطي -->
+    <section id="tabBackup" class="container hidden">
+      <div class="panel">
+        <h2>النسخ الاحتياطي ونقل البيانات (JSON)</h2>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
+          يتم حفظ بياناتك تلقائياً على جهازك، ويمكنك تصدير ملف نسخة احتياطية لنقله بين الموبايل والكمبيوتر أو استعادته في أي وقت.
+        </p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <button type="button" id="exportJsonBtn" class="btn btn-primary" style="padding: 12px;">تصدير JSON</button>
+          <label class="btn btn-outline" style="padding: 12px; cursor: pointer;">
+            استيراد JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button type="button" id="exportCsvBtn" class="btn btn-outline" style="width:100%;padding:12px;margin-top:10px">تصدير Excel (CSV)</button>
+        <div id="trashBox" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <!-- تبويب الإعدادات الكاملة -->
+    <section id="tabSettings" class="container hidden">
+      <div class="panel">
+        <h2>هوية المحل والشعار</h2>
+        <div class="form-group">
+          <label>اسم المحل / النشاط</label>
+          <input type="text" id="setStoreName" class="input" />
+        </div>
+        <div class="form-group">
+          <label>العنوان أو الوصف المختصر</label>
+          <input type="text" id="setStoreSub" class="input" />
+        </div>
+        <div class="form-group">
+          <label>رفع شعار (Logo) مخصص</label>
+          <input type="file" id="setLogoFile" accept="image/*" class="input" />
+        </div>
+        <button type="button" id="saveBrandingBtn" class="btn btn-primary" style="width: 100%;">حفظ الهوية والشعار</button>
+      </div>
+
+      <div class="panel">
+        <h2>المظهر والألوان (الثيمات)</h2>
+        <div class="form-group">
+          <label>الوضع العام</label>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn" data-mode="dark">الوضع الليلي (Dark)</button>
+            <button type="button" class="swatch-btn" data-mode="light">الوضع النهاري (Light)</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>لون الثيم المميز</label>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn" data-accent="gold">ذهبي وأزرق (Gold)</button>
+            <button type="button" class="swatch-btn" data-accent="emerald">زمردي (Emerald)</button>
+            <button type="button" class="swatch-btn" data-accent="royal">أزرق ملكي (Royal)</button>
+            <button type="button" class="swatch-btn" data-accent="crimson">قرمزي (Crimson)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>الأمان وكلمات المرور</h2>
+        <div class="form-group">
+          <label>اسم المستخدم للدخول</label>
+          <input type="text" id="setUsername" class="input" />
+        </div>
+        <div class="form-group">
+          <label>كلمة مرور فتح البرنامج</label>
+          <input type="password" id="setLoginPass" class="input" placeholder="اتركها فارغة لعدم التغيير" />
+        </div>
+        <div class="form-group">
+          <label>كلمة مرور تأكيد الحذف</label>
+          <input type="password" id="setDeletePass" class="input" placeholder="اتركها فارغة لعدم التغيير" />
+        </div>
+        <div class="form-group"><label>رمز PIN سريع (4–8 أرقام، فارغ = بدون تغيير)</label><input type="password" inputmode="numeric" maxlength="8" id="setPin" class="input" /></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" id="clearPinBtn" class="btn btn-outline" style="flex:1">إلغاء الـ PIN</button><button type="button" id="bioToggleBtn" class="btn btn-outline" style="flex:1"></button></div>
+        <button type="button" id="saveSecurityBtn" class="btn btn-primary" style="width: 100%;">حفظ إعدادات الأمان</button>
+      </div>
+
+      <div class="panel">
+        <h2>تنبيهات الاستحقاق</h2>
+        <p id="notifyState" style="font-size:13px;color:var(--text-secondary);margin-bottom:10px"></p>
+        <button type="button" id="notifyBtn" class="btn btn-primary" style="width:100%"></button>
+      </div>
+
+      <div class="panel">
+        <h2>إدارة الأقسام</h2>
+        <div id="catList" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="newCategoryInput" class="input" placeholder="اسم قسم جديد..." />
+          <button type="button" id="addCategoryBtn" class="btn btn-edit" style="white-space: nowrap;">إضافة</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-tab="tabHome">
+        <span>🏠</span>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="tabLedger">
+        <span>📒</span>
+        <span>اليومية</span>
+      </button>
+      <button type="button" class="nav-plus" data-tab="tabAdd" title="إضافة دين">+</button>
+      <button type="button" class="nav-item" data-tab="tabBackup">
+        <span>☁️</span>
+        <span>النسخ</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="tabSettings">
+        <span>⚙️</span>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة تعديل الدين / السداد / الحذف -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'brand_store_debt_app_v2';
+    const SESSION_KEY = 'brand_store_logged_in_v2';
+
+    const clone = o => JSON.parse(JSON.stringify(o));
+    function localToday() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    async function sha(s) {
+      if (!window.crypto || !crypto.subtle) return 'p:' + s;
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('bs|' + s));
+      return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    const DEFAULT_STATE = {
+      branding: {
+        name: 'براند ستور',
+        subtitle: 'اسطنها • إدارة الآجل والحسابات',
+        logoDataUrl: ''
+      },
+      appearance: {
+        theme: 'dark',
+        accent: 'gold'
+      },
+      security: {
+        username: 'admin',
+        loginPass: '1234',
+        deletePass: '0000'
+      },
+      categories: ['الكل', 'مبيعات أجهزة', 'صيانة', 'محافظ إلكترونية', 'شحن وفواتير', 'أخرى'],
+      debts: [],
+      logs: [],
+      collectedToday: 0,
+      lastCollectedDate: localToday()
+    };
+
+    let state = loadState();
+    let selectedCategory = 'الكل';
+
+    function normPhone(p) {
+      return String(p || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/\D/g, '');
+    }
+    function waPhone(p) {
+      let c = normPhone(p);
+      if (c.startsWith('0020')) c = c.slice(2);
+      if (c.startsWith('01') && c.length === 11) c = '2' + c;
+      return c;
+    }
+    function custKey(d) {
+      return d.customerId || normPhone(d.phone) || String(d.customer || '').trim().toLowerCase();
+    }
+    function collectedToday() {
+      const t = localToday();
+      return state.debts.reduce((s, d) => s + d.payments.filter(p => p.date === t && p.kind === 'pay').reduce((a, p) => a + p.amount, 0), 0);
+    }
+    function openExternal(url) {
+      const P = window.Capacitor && window.Capacitor.Plugins;
+      if (P && P.Browser) P.Browser.open({ url });
+      else window.open(url, "_blank");
+    }
+    function normDebt(d) {
+      const o = {
+        id: d.id || 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        type: d.type || 'credit',
+        customer: String(d.customer || '').trim(),
+        phone: String(d.phone || ''),
+        category: d.category || 'أخرى',
+        originalAmount: Number(d.originalAmount) || 0,
+        remaining: Number(d.remaining) || 0,
+        dueDate: d.dueDate || '',
+        notes: d.notes || '',
+        updatedAt: d.updatedAt || localToday(),
+        serial: d.serial || '', warrantyUntil: d.warrantyUntil || '', guarantor: d.guarantor || '', staff: d.staff || '',
+        promiseDate: d.promiseDate || '', lastReminder: d.lastReminder || '',
+        payments: Array.isArray(d.payments) ? d.payments : null
+      };
+      if (!o.payments) {
+        o.payments = [];
+        const diff = Number((o.originalAmount - o.remaining).toFixed(2));
+        if (diff > 0) o.payments.push({ date: o.updatedAt, amount: diff, kind: 'legacy' });
+      }
+      return o;
+    }
+    function normalize(p) {
+      const sec = p.security || {};
+      const s = {
+        ...clone(DEFAULT_STATE),
+        ...p,
+        schemaVersion: 4,
+        branding: { ...DEFAULT_STATE.branding, ...(p.branding || {}) },
+        appearance: { ...DEFAULT_STATE.appearance, ...(p.appearance || {}) },
+        security: sec.loginHash
+          ? { username: sec.username || 'admin', loginHash: sec.loginHash, deleteHash: sec.deleteHash, pinHash: sec.pinHash, bio: sec.bio }
+          : { ...DEFAULT_STATE.security, ...sec },
+        categories: Array.isArray(p.categories) && p.categories.length ? p.categories : clone(DEFAULT_STATE.categories),
+        debts: (Array.isArray(p.debts) ? p.debts : []).filter(d => d && typeof d === 'object').map(normDebt),
+        customers: Array.isArray(p.customers) ? p.customers.filter(c => c && c.id) : [],
+        trash: (Array.isArray(p.trash) ? p.trash : []).filter(d => d && d.id).slice(0, 50).map(d => ({ ...normDebt(d), deletedAt: d.deletedAt || '' })),
+        logs: Array.isArray(p.logs) ? p.logs.slice(0, 300) : []
+      };
+      linkCustomers(s);
+      return s;
+    }
+    const securityReady = (async () => {
+      const s = state.security;
+      if (s.loginPass !== undefined) { s.loginHash = await sha(s.loginPass); delete s.loginPass; }
+      if (s.deletePass !== undefined) { s.deleteHash = await sha(s.deletePass); delete s.deletePass; }
+      if (!s.deleteHash) s.deleteHash = await sha('0000');
+      saveState();
+    })();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return normalize(raw ? JSON.parse(raw) : {});
+      } catch {
+        try { localStorage.setItem(STORAGE_KEY + '_corrupt', localStorage.getItem(STORAGE_KEY)); } catch {}
+        return normalize({});
+      }
+    }
+
+    function saveState() {
+      if (state.logs.length > 300) state.logs.length = 300;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        showToast('تعذر الحفظ: المساحة ممتلئة، صدّر نسخة احتياطية');
+      }
+      clearTimeout(window.__rem);
+      window.__rem = setTimeout(scheduleReminders, 1500);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function formatMoney(num) {
+      return Number(num || 0).toLocaleString('ar-EG', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' ج.م';
+    }
+
+    function animateValue(el, endValue, suffix = ' ج.م', isInt = false) {
+      const startValue = parseFloat(el.dataset.val || '0') || 0;
+      const target = Number(endValue) || 0;
+      const duration = 450;
+      const startTime = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = startValue + (target - startValue) * eased;
+        el.textContent = isInt
+          ? Math.round(current) + suffix
+          : current.toLocaleString('ar-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + suffix;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.dataset.val = String(target);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function applyAppearanceAndBranding() {
+      document.documentElement.setAttribute('data-theme', state.appearance.theme);
+      document.documentElement.setAttribute('data-accent', state.appearance.accent);
+      document.getElementById('themeToggleBtn').textContent = state.appearance.theme === 'dark' ? '☀️' : '🌙';
+
+      document.getElementById('authStoreName').textContent = state.branding.name;
+      document.getElementById('authStoreSub').textContent = state.branding.subtitle;
+      document.getElementById('headerStoreName').textContent = state.branding.name;
+      document.getElementById('headerStoreLocation').textContent = state.branding.subtitle;
+
+      const initials = (state.branding.name || 'BS').trim().slice(0, 2);
+      const authLogo = document.getElementById('authLogoBox');
+      const headLogo = document.getElementById('headerLogoBox');
+
+      if (state.branding.logoDataUrl) {
+        authLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
+        headLogo.innerHTML = `<img src="${state.branding.logoDataUrl}" alt="Logo" />`;
+      } else {
+        authLogo.textContent = initials;
+        headLogo.textContent = initials;
+      }
+
+      document.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.appearance.theme);
+      });
+      document.querySelectorAll('[data-accent]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.accent === state.appearance.accent);
+      });
+    }
+
+    function getDueBadge(dueDateStr) {
+      if (!dueDateStr) return `<span class="badge-due due-ok">بدون موعد محدد</span>`;
+      const today = localToday();
+      if (dueDateStr < today) {
+        return `<span class="badge-due due-late">متأخر (${dueDateStr})</span>`;
+      }
+      if (dueDateStr === today) {
+        return `<span class="badge-due due-today">مستحق اليوم (${dueDateStr})</span>`;
+      }
+      return `<span class="badge-due due-ok">استحقاق: ${dueDateStr}</span>`;
+    }
+
+    function renderCategories() {
+      const chipsContainer = document.getElementById('categoryChips');
+      const selectEl = document.getElementById('debtCategory');
+
+      chipsContainer.innerHTML = state.categories
+        .map(cat => `<button type="button" class="chip ${cat === selectedCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
+        .join('');
+
+      const selectableCats = state.categories.filter(c => c !== 'الكل');
+      selectEl.innerHTML = selectableCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      document.getElementById('catList').innerHTML = selectableCats.map(c => `<span class="chip">${escapeHtml(c)} <button type="button" class="icon-btn" style="width:22px;height:22px" data-delcat="${escapeHtml(c)}">✕</button></span>`).join('');
+      document.querySelectorAll('[data-delcat]').forEach(b => b.addEventListener('click', () => deleteCategory(b.dataset.delcat)));
+
+      chipsContainer.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategories();
+          renderDebts();
+        });
+      });
+    }
+
+    function renderDebts() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const container = document.getElementById('debtsContainer');
+      renderReports(); renderTrash();
+      document.getElementById('custList').innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
+
+      const totalRemaining = state.debts.reduce((sum, d) => sum + Number(d.remaining || 0), 0);
+      const today = localToday();
+      const overdueOrDue = new Set(state.debts.filter(d => Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).map(custKey)).size;
+
+      animateValue(document.getElementById('totalDebtsAmount'), totalRemaining, ' ج.م', false);
+      animateValue(document.getElementById('collectedTodayAmount'), collectedToday(), ' ج.م', false);
+      animateValue(document.getElementById('overdueCountText'), overdueOrDue, ' عملاء', true);
+
+      const filtered = state.debts.slice().sort((a, b) => (Number(a.remaining) > 0 ? 0 : 1) - (Number(b.remaining) > 0 ? 0 : 1) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).filter(d => {
+        const matchCat = selectedCategory === 'الكل' || d.category === selectedCategory;
+        const matchSearch =
+          !query ||
+          (d.customer || '').toLowerCase().includes(query) ||
+          (d.phone || '').toLowerCase().includes(query) ||
+          (d.notes || '').toLowerCase().includes(query);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="panel" style="text-align: center; color: var(--text-secondary);">
+            لا توجد ديون مسجلة مطابقة للبحث أو القسم الحالي.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((d, idx) => `
+          <article class="debt-card" style="animation-delay: ${Math.min(idx * 45, 270)}ms">
+            <div class="debt-top">
+              <div>
+                <div class="debt-name" style="cursor:pointer;text-decoration:underline dotted" onclick="openStatement('${d.id}')">${escapeHtml(d.customer)}</div>
+                <span class="debt-cat">${escapeHtml(d.category)}</span>
+                ${d.phone ? `<div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">📞 ${escapeHtml(d.phone)}</div>` : ''}
+              </div>
+              <div class="debt-amount">
+                <strong>${formatMoney(d.remaining)}</strong>
+                <small>من أصل ${formatMoney(d.originalAmount)}</small>
+              </div>
+            </div>
+            ${d.notes ? `<p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">${escapeHtml(d.notes)}</p>` : ''}
+            ${extraLine(d)}
+            <div class="debt-meta">
+              ${Number(d.remaining) > 0 ? getDueBadge(d.dueDate) : '<span class="badge-due due-ok">✓ مسدد</span>'}
+              <span style="color: var(--text-secondary);">تحديث: ${d.updatedAt || ''}</span>
+            </div>
+            <div class="debt-actions">
+              <button type="button" class="btn btn-success" onclick="openPayModal('${d.id}')">سداد</button>
+              <button type="button" class="btn btn-edit" onclick="openEditModal('${d.id}')">تعديل</button>
+              <button type="button" class="btn btn-whatsapp" onclick="sendWhatsapp('${d.id}')">واتساب</button>
+              <button type="button" class="btn btn-danger" onclick="openDeleteModal('${d.id}')">حذف</button>
+            </div>
+          </article>
+        `)
+        .join('');
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('activityLogList');
+      if (!state.logs.length) {
+        list.innerHTML = `<div style="color: var(--text-secondary);">لا توجد حركات مسجلة بعد.</div>`;
+        return;
+      }
+      list.innerHTML = state.logs
+        .slice(0, 60)
+        .map(item => `
+          <div style="padding: 10px; border-radius: 12px; background: var(--bg-primary); border: 1px solid var(--border-color);">
+            <div style="font-weight: 700;">${escapeHtml(item.text)}</div>
+            <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">${item.time}</div>
+          </div>
+        `)
+        .join('');
+    }
+
+    function addLog(text) {
+      const now = new Date().toLocaleString('ar-EG');
+      state.logs.unshift({ text, time: now });
+      saveState();
+      renderLogs();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      document.getElementById('modalContent').innerHTML = html;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    window.openPayModal = function(id) {
+      const debt = state.debts.find(item => item.id === id);
+      if (!debt) return;
+      openModal(`
+        <div class="modal-head">
+          <h3>تحصيل دفعة — ${escapeHtml(debt.customer)}</h3>
+          <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+          المتبقي الحالي: <strong style="color: var(--accent);">${formatMoney(debt.remaining)}</strong>
+        </p>
+        <form id="payForm">
+          <div class="form-group">
+            <label>قيمة الدفعة المحصّلة (ج.م)</label>
+            <input type="number" step="0.01" min="0.01" max="${debt.remaining}" id="payAmount" class="input" value="${debt.remaining}" required />
+          </div>
+          <div class="form-group"><label>نوع العملية</label><select id="payKind" class="input"><option value="pay">تحصيل</option><option value="discount">خصم</option><option value="writeoff">إعدام دين</option></select></div>
+          <div class="form-group"><label>ملاحظة / سبب (إلزامي للخصم والإعدام)</label><input id="payNote" class="input" /></div>
+          <div class="form-group"><label>المحصّل</label><input id="payBy" class="input" value="${escapeHtml(state.lastStaff || '')}" /></div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">تأكيد</button>
+        </form>
+      `);
+
+      document.getElementById('payForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const paid = parseFloat(document.getElementById('payAmount').value);
+        if (!paid || paid <= 0 || paid > debt.remaining) {
+          showToast('أدخل مبلغ سداد صحيح');
+          return;
+        }
+        const kind = document.getElementById('payKind').value, note = document.getElementById('payNote').value.trim(), by = document.getElementById('payBy').value.trim();
+        if (kind !== 'pay' && !note) { showToast('اكتب سبب الخصم أو الإعدام'); return; }
+        if (by) state.lastStaff = by;
+        debt.remaining = Number((debt.remaining - paid).toFixed(2));
+        debt.updatedAt = localToday();
+        debt.payments.push({ date: localToday(), amount: Number(paid.toFixed(2)), kind, note, by });
+        addLog(`${{ pay: 'تحصيل', discount: 'خصم', writeoff: 'إعدام' }[kind]} ${formatMoney(paid)} من ${debt.customer} (المتبقي: ${formatMoney(debt.remaining)})`);
+        saveState();
+        closeModal();
+        renderDebts();
+        showToast('تم تسجيل السداد بنجاح');
+      });
+    };
+
+    window.openEditModal = function(id) {
+      const debt = state.debts.find(item => item.id === id);
+      if (!debt) return;
+      const selectableCats = state.categories.filter(c => c !== 'الكل');
+
+      openModal(`
+        <div class="modal-head">
+          <h3>تعديل بيانات الدين والاستحقاق</h3>
+          <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <form id="editDebtForm">
+          <div class="form-group">
+            <label>اسم العميل</label>
+            <input type="text" id="editCustomer" class="input" value="${escapeHtml(debt.customer)}" required />
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="editPhone" class="input" value="${escapeHtml(debt.phone || '')}" />
+          </div>
+          <div class="form-group">
+            <label>القسم</label>
+            <select id="editCategory" class="input">
+              ${selectableCats.map(c => `<option value="${escapeHtml(c)}" ${c === debt.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>المبلغ المتبقي (ج.م)</label>
+            <input type="number" step="0.01" min="0" id="editRemaining" class="input" value="${debt.remaining}" required />
+          </div>
+          <div class="form-group">
+            <label>تاريخ الاستحقاق الجديد</label>
+            <input type="date" id="editDueDate" class="input" value="${debt.dueDate || ''}" required />
+          </div>
+          <div class="form-group">
+            <label>ملاحظات</label>
+            <textarea id="editNotes" rows="2">${escapeHtml(debt.notes || '')}</textarea>
+          </div>
+          ${extraFields('edit', debt)}
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">حفظ التعديلات</button>
+        </form>
+      `);
+
+      document.getElementById('editDebtForm').addEventListener('submit', e => {
+        e.preventDefault();
+        debt.customer = document.getElementById('editCustomer').value.trim();
+        debt.phone = document.getElementById('editPhone').value.trim();
+        debt.category = document.getElementById('editCategory').value;
+        const oldRem = debt.remaining;
+        debt.remaining = Number(parseFloat(document.getElementById('editRemaining').value || 0).toFixed(2));
+        if (debt.remaining !== oldRem) debt.payments.push({ date: localToday(), amount: Number((oldRem - debt.remaining).toFixed(2)), kind: 'adjust' });
+        if (debt.remaining > debt.originalAmount) {
+          debt.originalAmount = debt.remaining;
+        }
+        debt.dueDate = document.getElementById('editDueDate').value;
+        debt.notes = document.getElementById('editNotes').value.trim();
+        readExtra('edit', debt);
+        const cu = state.customers.find(x => x.id === debt.customerId);
+        if (cu) { cu.name = debt.customer; cu.phone = debt.phone; state.debts.forEach(x => { if (x.customerId === cu.id) { x.customer = cu.name; x.phone = cu.phone; } }); }
+        debt.updatedAt = localToday();
+
+        addLog(`تعديل دين العميل ${debt.customer} — الاستحقاق: ${debt.dueDate} — المتبقي: ${formatMoney(debt.remaining)}`);
+        saveState();
+        closeModal();
+        renderDebts();
+        showToast('تم حفظ التعديلات وتاريخ الاستحقاق');
+      });
+    };
+
+    window.openDeleteModal = function(id) {
+      const debt = state.debts.find(item => item.id === id);
+      if (!debt) return;
+
+      openModal(`
+        <div class="modal-head">
+          <h3>تأكيد حذف الدين</h3>
+          <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">
+          أدخل كلمة مرور الحذف لتأكيد حذف سجل <strong>${escapeHtml(debt.customer)}</strong> بقيمة <strong>${formatMoney(debt.remaining)}</strong>.
+        </p>
+        <form id="deleteConfirmForm">
+          <div class="form-group">
+            <label>كلمة مرور الحذف</label>
+            <input type="password" id="deletePassInput" class="input" placeholder="أدخل كلمة مرور الحذف" required />
+          </div>
+          <button type="submit" class="btn btn-danger" style="width: 100%; padding: 11px;">تأكيد الحذف النهائي</button>
+        </form>
+      `);
+
+      document.getElementById('deleteConfirmForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const entered = document.getElementById('deletePassInput').value;
+        if (await sha(entered) !== state.security.deleteHash) {
+          showToast('كلمة مرور الحذف غير صحيحة');
+          return;
+        }
+        state.trash.unshift({ ...debt, deletedAt: localToday() });
+        state.trash.length = Math.min(state.trash.length, 50);
+        state.debts = state.debts.filter(item => item.id !== id);
+        addLog(`حذف سجل الدين الخاص بالعميل ${debt.customer} (${formatMoney(debt.remaining)})`);
+        saveState();
+        closeModal();
+        renderDebts();
+        showToast('تم حذف السجل بنجاح');
+      });
+    };
+
+    function findCustomer(name, phone) {
+      const n = String(name || '').trim().toLowerCase();
+      const p = normPhone(phone);
+      return state.customers.find(c => (p && normPhone(c.phone) === p) || String(c.name).trim().toLowerCase() === n);
+    }
+    function linkCustomers(s) {
+      s.debts.forEach(d => {
+        let c = s.customers.find(x => x.id === d.customerId);
+        if (!c) {
+          const n = d.customer.trim().toLowerCase(), p = normPhone(d.phone);
+          c = s.customers.find(x => (p && normPhone(x.phone) === p) || String(x.name).trim().toLowerCase() === n);
+        }
+        if (!c) {
+          c = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: d.customer, phone: d.phone, creditLimit: 0 };
+          s.customers.push(c);
+        }
+        d.customerId = c.id;
+      });
+    }
+    function deleteCategory(name) {
+      if (name === 'أخرى') { showToast('قسم "أخرى" أساسي ولا يُحذف'); return; }
+      const used = state.debts.filter(d => d.category === name).length;
+      if (!confirm(used ? `في ${used} دين داخل هذا القسم وهيتنقلوا إلى "أخرى". متابعة؟` : 'حذف القسم؟')) return;
+      if (!state.categories.includes('أخرى')) state.categories.push('أخرى');
+      state.debts.forEach(d => { if (d.category === name) d.category = 'أخرى'; });
+      state.categories = state.categories.filter(c => c !== name);
+      if (selectedCategory === name) selectedCategory = 'الكل';
+      saveState(); renderCategories(); renderDebts();
+    }
+
+    const NB = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
+    const KIND_NAME = { pay: 'دفعة', adjust: 'تعديل', legacy: 'مدفوع سابقاً', discount: 'خصم', writeoff: 'إعدام' };
+    const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    async function scheduleReminders() {
+      const ln = LN();
+      if (!ln) return;
+      try {
+        const pend = await ln.getPending();
+        if (pend.notifications.length) await ln.cancel({ notifications: pend.notifications.map(n => ({ id: n.id })) });
+        if (state.notify === false) return;
+        const perm = await ln.checkPermissions();
+        if (perm.display !== 'granted') return;
+        const now = new Date(), today = localToday(), byDate = {};
+        let od = 0, odSum = 0;
+        state.debts.forEach(d => {
+          if (!(Number(d.remaining) > 0) || !d.dueDate) return;
+          if (d.dueDate < today) { od++; odSum += Number(d.remaining); }
+          else { const b = byDate[d.dueDate] = byDate[d.dueDate] || { n: 0, s: 0 }; b.n++; b.s += Number(d.remaining); }
+        });
+        const list = [];
+        Object.keys(byDate).sort().slice(0, 60).forEach(ds => {
+          const [y, m, dd] = ds.split('-').map(Number);
+          const at = new Date(y, m - 1, dd, 9, 0);
+          if (at > now) list.push({ id: Number(ds.replace(/-/g, '')), title: state.branding.name + ' — استحقاق اليوم', body: `${byDate[ds].n} دين بإجمالي ${formatMoney(byDate[ds].s)}`, schedule: { at } });
+        });
+        if (od) {
+          const at = new Date(); at.setHours(9, 0, 0, 0);
+          if (at <= now) at.setDate(at.getDate() + 1);
+          list.push({ id: 1, title: state.branding.name + ' — ديون متأخرة', body: `${od} دين متأخر بإجمالي ${formatMoney(odSum)}`, schedule: { at } });
+        }
+        if (list.length) await ln.schedule({ notifications: list });
+      } catch (e) {}
+    }
+    function updateNotifyUi() {
+      const ln = LN(), on = state.notify !== false;
+      document.getElementById('notifyState').textContent = !ln ? 'متاحة في نسخة الموبايل فقط.' : on ? 'مفعّلة: تنبيه الساعة 9 صباحاً في يوم الاستحقاق وللمتأخر.' : 'متوقفة.';
+      const b = document.getElementById('notifyBtn');
+      b.textContent = on ? 'إيقاف التنبيهات' : 'تفعيل التنبيهات';
+      b.disabled = !ln;
+      const bt = document.getElementById('bioToggleBtn');
+      bt.textContent = state.security.bio ? 'إيقاف البصمة' : 'تفعيل البصمة';
+      bt.disabled = !NB();
+    }
+
+    function extraFields(p, d) {
+      return `<details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">بيانات إضافية (جهاز / ضامن / وعد)</summary>
+        <div class="form-group"><label>سيريال / IMEI الجهاز</label><input id="${p}Serial" class="input" value="${escapeHtml(d.serial || '')}" /></div>
+        <div class="form-group"><label>انتهاء الضمان</label><input id="${p}Warranty" type="date" class="input" value="${d.warrantyUntil || ''}" /></div>
+        <div class="form-group"><label>الضامن (اسم / رقم)</label><input id="${p}Guarantor" class="input" value="${escapeHtml(d.guarantor || '')}" /></div>
+        <div class="form-group"><label>الموظف المسؤول</label><input id="${p}Staff" class="input" value="${escapeHtml(d.staff || state.lastStaff || '')}" /></div>
+        <div class="form-group"><label>وعد بالسداد يوم</label><input id="${p}Promise" type="date" class="input" value="${d.promiseDate || ''}" /></div></details>`;
+    }
+    function readExtra(p, o) {
+      const g = id => document.getElementById(p + id).value.trim();
+      o.serial = g('Serial'); o.warrantyUntil = g('Warranty'); o.guarantor = g('Guarantor'); o.staff = g('Staff'); o.promiseDate = g('Promise');
+      if (o.staff) state.lastStaff = o.staff;
+    }
+    function extraLine(d) {
+      const a = [];
+      if (d.serial) a.push('🔧 ' + escapeHtml(d.serial));
+      if (d.warrantyUntil) a.push('ضمان حتى ' + d.warrantyUntil);
+      if (d.guarantor) a.push('ضامن: ' + escapeHtml(d.guarantor));
+      if (d.staff) a.push('👤 ' + escapeHtml(d.staff));
+      if (d.promiseDate) a.push('📅 وعد بالسداد ' + d.promiseDate);
+      if (d.lastReminder) a.push('آخر تذكير ' + d.lastReminder);
+      return a.length ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:6px">${a.join(' · ')}</div>` : '';
+    }
+
+    function renderReports() {
+      const t = localToday(), month = t.slice(0, 7);
+      const days = s => Math.floor((new Date(t) - new Date(s)) / 864e5);
+      const b = [{ n: 'غير مستحق بعد', c: 0, s: 0 }, { n: 'متأخر 1–30 يوم', c: 0, s: 0 }, { n: 'متأخر 31–60 يوم', c: 0, s: 0 }, { n: 'متأخر +60 يوم', c: 0, s: 0 }];
+      const by = {}; let mon = 0;
+      state.debts.forEach(d => {
+        d.payments.forEach(p => { if (p.kind === 'pay' && String(p.date).slice(0, 7) === month) mon += p.amount; });
+        const r = Number(d.remaining) || 0;
+        if (r <= 0) return;
+        by[d.customerId] = (by[d.customerId] || 0) + r;
+        const n = !d.dueDate || d.dueDate >= t ? 0 : days(d.dueDate) <= 30 ? 1 : days(d.dueDate) <= 60 ? 2 : 3;
+        b[n].c++; b[n].s += r;
+      });
+      const row = (a, v) => `<div style="display:flex;justify-content:space-between"><span>${a}</span><strong>${formatMoney(v)}</strong></div>`;
+      const top = Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([id, v]) => { const c = state.customers.find(x => x.id === id); return row(escapeHtml(c ? c.name : '-'), v); }).join('');
+      document.getElementById('reportsBox').innerHTML = `<h2>التقارير</h2><div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
+        ${row('المحصّل اليوم', collectedToday())}${row('المحصّل هذا الشهر', mon)}
+        <div style="font-weight:700;margin-top:6px">أعمار الديون</div>${b.map(x => row(`${x.n} (${x.c})`, x.s)).join('')}
+        <div style="font-weight:700;margin-top:6px">أكبر المدينين</div>${top || '<div style="color:var(--text-secondary)">لا يوجد</div>'}</div>`;
+    }
+    function renderTrash() {
+      const box = document.getElementById('trashBox');
+      box.innerHTML = state.trash.length ? '<h2 style="font-size:15px;margin-bottom:8px">سلة المحذوفات</h2>' + state.trash.map(d =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:6px;font-size:13px"><span>${escapeHtml(d.customer)} — ${formatMoney(d.remaining)} <small>(${d.deletedAt})</small></span><button type="button" class="btn btn-success" onclick="restoreDebt('${d.id}')">استرجاع</button></div>`).join('') : '';
+    }
+    window.restoreDebt = function(id) {
+      const i = state.trash.findIndex(d => d.id === id);
+      if (i < 0) return;
+      const d = state.trash.splice(i, 1)[0];
+      delete d.deletedAt;
+      state.debts.unshift(d);
+      addLog(`استرجاع دين ${d.customer}`);
+      saveState(); renderDebts();
+      showToast('تم استرجاع الدين');
+    };
+
+    async function saveFile(name, text, mime) {
+      const P = window.Capacitor && window.Capacitor.Plugins;
+      try {
+        if (P && P.Filesystem && P.Share) {
+          const r = await P.Filesystem.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+          await P.Share.share({ title: name, url: r.uri, dialogTitle: 'حفظ / مشاركة الملف' });
+        } else {
+          const url = URL.createObjectURL(new Blob([text], { type: mime }));
+          const a = document.createElement('a');
+          a.href = url; a.download = name; a.click();
+          URL.revokeObjectURL(url);
+        }
+        return true;
+      } catch (e) {
+        if (!/cancel/i.test(String(e && e.message))) showToast('تعذر حفظ الملف');
+        return false;
+      }
+    }
+    const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    async function exportCsv() {
+      const rows = [['العميل', 'الهاتف', 'القسم', 'الأصل', 'المتبقي', 'الاستحقاق', 'وعد بالسداد', 'ملاحظات', 'سيريال', 'ضمان حتى', 'ضامن', 'الموظف']];
+      state.debts.forEach(d => rows.push([d.customer, d.phone, d.category, d.originalAmount, d.remaining, d.dueDate, d.promiseDate, d.notes, d.serial, d.warrantyUntil, d.guarantor, d.staff]));
+      rows.push([], ['التاريخ', 'العميل', 'النوع', 'المبلغ', 'ملاحظة', 'المحصّل']);
+      state.debts.forEach(d => d.payments.forEach(p => rows.push([p.date, d.customer, KIND_NAME[p.kind] || p.kind, p.amount, p.note || '', p.by || ''])));
+      await saveFile(`brand-store-${localToday()}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
+    }
+
+    window.payCustomer = function(did) {
+      const c = customerDebts(did);
+      if (!c) return;
+      const amt = parseFloat(document.getElementById('custPay').value);
+      const total = c.list.reduce((s, x) => s + Number(x.remaining || 0), 0);
+      if (!(amt > 0) || amt > total + 0.001) { showToast('أدخل مبلغاً صحيحاً لا يزيد عن المستحق'); return; }
+      let left = amt;
+      c.list.filter(x => x.remaining > 0).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).forEach(x => {
+        if (left <= 0) return;
+        const p = Number(Math.min(left, x.remaining).toFixed(2));
+        x.remaining = Number((x.remaining - p).toFixed(2));
+        x.updatedAt = localToday();
+        x.payments.push({ date: localToday(), amount: p, kind: 'pay', note: 'سداد على الحساب', by: state.lastStaff || '' });
+        left = Number((left - p).toFixed(2));
+      });
+      addLog(`تحصيل ${formatMoney(amt)} على حساب ${c.base.customer}`);
+      saveState(); renderDebts(); openStatement(did);
+      showToast('تم توزيع السداد على الديون');
+    };
+
+    window.exportStatementHtml = function(id) {
+      const c = customerDebts(id);
+      if (!c) return;
+      const total = c.list.reduce((s, x) => s + Number(x.remaining || 0), 0);
+      const rows = c.list.map(x => `<tr><td>${escapeHtml(x.category)} ${escapeHtml(x.notes || '')}</td><td>${x.dueDate || '-'}</td><td>${formatMoney(x.originalAmount)}</td><td>${formatMoney(x.remaining)}</td></tr>`).join('');
+      const pays = c.list.flatMap(x => x.payments.map(p => `<tr><td>${p.date}</td><td>${KIND_NAME[p.kind] || ''}</td><td>${formatMoney(Math.abs(p.amount))}</td></tr>`)).join('');
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب</title><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #999;padding:6px;text-align:right}</style></head><body><h2>${escapeHtml(state.branding.name)}</h2><h3>كشف حساب: ${escapeHtml(c.base.customer)}</h3><p>التاريخ: ${localToday()}</p><table><tr><th>البيان</th><th>الاستحقاق</th><th>الأصل</th><th>المتبقي</th></tr>${rows}</table><h4>الدفعات</h4><table><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th></tr>${pays}</table><h3>الإجمالي المستحق: ${formatMoney(total)}</h3></body></html>`;
+      saveFile(`statement-${localToday()}.html`, html, 'text/html');
+    };
+
+    function customerDebts(id) {
+      const base = state.debts.find(x => x.id === id);
+      if (!base) return null;
+      const key = custKey(base);
+      return { base, list: state.debts.filter(x => custKey(x) === key), cust: state.customers.find(x => x.id === base.customerId) };
+    }
+
+    window.openStatement = function(id) {
+      const c = customerDebts(id);
+      if (!c) return;
+      const total = c.list.reduce((s, x) => s + Number(x.remaining || 0), 0);
+      const kindName = KIND_NAME;
+      const rows = c.list.map(x => `
+        <div style="padding:10px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;font-weight:700;gap:8px">
+            <span>${escapeHtml(x.category)}${x.notes ? ' · ' + escapeHtml(x.notes) : ''}</span>
+            <span>${formatMoney(x.remaining)}</span>
+          </div>
+          <div style="font-size:11px;color:var(--text-secondary)">الأصل ${formatMoney(x.originalAmount)} · استحقاق ${x.dueDate || '-'}</div>
+          ${x.payments.map(p => `<div style="font-size:12px;margin-top:4px">${p.date} — ${kindName[p.kind] || 'دفعة'}: ${formatMoney(Math.abs(p.amount))}${p.note ? ' (' + escapeHtml(p.note) + ')' : ''}${p.by ? ' — ' + escapeHtml(p.by) : ''}</div>`).join('')}
+        </div>`).join('');
+      openModal(`
+        <div class="modal-head">
+          <h3>كشف حساب — ${escapeHtml(c.base.customer)}</h3>
+          <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
+        </div>
+        <p style="margin-bottom:6px">الإجمالي المستحق: <strong style="color:var(--accent)">${formatMoney(total)}</strong></p>
+        ${c.cust && c.cust.creditLimit > 0 ? `<p style="margin-bottom:12px;font-size:12px;color:${total > c.cust.creditLimit ? 'var(--danger)' : 'var(--text-secondary)'}">الحد الائتماني ${formatMoney(c.cust.creditLimit)} — المتاح ${formatMoney(Math.max(0, c.cust.creditLimit - total))}</p>` : '<div style="margin-bottom:12px"></div>'}
+        ${rows}
+        ${c.cust ? `<details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">بيانات العميل والحد الائتماني</summary>
+          <div class="form-group"><label>الاسم</label><input id="cuName" class="input" value="${escapeHtml(c.cust.name)}" /></div>
+          <div class="form-group"><label>الهاتف</label><input id="cuPhone" type="tel" class="input" value="${escapeHtml(c.cust.phone || '')}" /></div>
+          <div class="form-group"><label>الحد الائتماني (0 = بدون حد)</label><input id="cuLimit" type="number" min="0" step="0.01" class="input" value="${c.cust.creditLimit || 0}" /></div>
+          <button type="button" class="btn btn-edit" style="width:100%" onclick="saveCustomer('${c.cust.id}','${id}')">حفظ بيانات العميل</button></details>` : ''}
+        <div style="display:flex;gap:8px;margin-bottom:10px"><input id="custPay" type="number" min="0.01" step="0.01" class="input" placeholder="سداد على الحساب (يتوزع على الأقدم)" /><button type="button" class="btn btn-success" onclick="payCustomer('${id}')">سداد</button></div>
+        <button type="button" class="btn btn-whatsapp" style="width:100%;padding:11px" onclick="sendStatement('${id}')">إرسال الكشف واتساب</button>
+        <button type="button" class="btn btn-outline" style="width:100%;padding:11px;margin-top:8px" onclick="exportStatementHtml('${id}')">كشف للطباعة / PDF</button>
+      `);
+    };
+
+    window.saveCustomer = function(cid, did) {
+      const c = state.customers.find(x => x.id === cid);
+      const n = document.getElementById('cuName').value.trim();
+      if (!c || !n) { showToast('أدخل اسم العميل'); return; }
+      c.name = n;
+      c.phone = document.getElementById('cuPhone').value.trim();
+      c.creditLimit = Math.max(0, Number(parseFloat(document.getElementById('cuLimit').value) || 0));
+      state.debts.forEach(d => { if (d.customerId === cid) { d.customer = c.name; d.phone = c.phone; } });
+      addLog(`تعديل بيانات العميل ${c.name}`);
+      saveState(); renderDebts(); openStatement(did);
+      showToast('تم حفظ بيانات العميل');
+    };
+
+    window.sendStatement = function(id) {
+      const c = customerDebts(id);
+      if (!c) return;
+      let t = `كشف حساب — ${state.branding.name}\nالعميل: ${c.base.customer}\n`;
+      let total = 0;
+      c.list.forEach(x => {
+        if (Number(x.remaining) > 0) {
+          total += Number(x.remaining);
+          t += `• ${x.category}${x.notes ? ' (' + x.notes + ')' : ''}: ${formatMoney(x.remaining)} — استحقاق ${x.dueDate || '-'}\n`;
+        }
+      });
+      t += `الإجمالي المستحق: ${formatMoney(total)}`;
+      c.list.forEach(x => { if (Number(x.remaining) > 0) x.lastReminder = localToday(); });
+      saveState(); renderDebts();
+      openExternal(`https://wa.me/${waPhone(c.base.phone)}?text=${encodeURIComponent(t)}`);
+    };
+
+    window.sendWhatsapp = function(id) {
+      const debt = state.debts.find(item => item.id === id);
+      if (!debt) return;
+      const cleanPhone = waPhone(debt.phone);
+      const message = encodeURIComponent(
+        `مرحباً ${debt.customer}، نذكركم من ${state.branding.name} بأن المستحق المتبقي هو ${formatMoney(debt.remaining)} بتاريخ استحقاق ${debt.dueDate || 'محدد'}.`
+      );
+      const url = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${message}`
+        : `https://wa.me/?text=${message}`;
+      debt.lastReminder = localToday();
+      saveState(); renderDebts();
+      openExternal(url);
+    };
+
+    // أحداث تسجيل الدخول والقفل
+
+    document.getElementById('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await securityReady;
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      if (u === state.security.username && (await sha(p)) === state.security.loginHash) {
+        sessionStorage.setItem(SESSION_KEY, '1');
+        unlockApp();
+        if (p === '1234') setTimeout(() => showToast('غيّر كلمة المرور الافتراضية من الإعدادات'), 700);
+      } else {
+        showToast('بيانات الدخول غير صحيحة');
+      }
+    });
+
+    document.getElementById('lockAppBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+    });
+
+    function unlockApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      populateSettingsFields();
+      renderCategories();
+      renderDebts();
+      renderLogs();
+      if (state.debts.length && (!state.lastBackup || Date.now() - new Date(state.lastBackup) > 7 * 864e5)) {
+        setTimeout(() => showToast('مر أكثر من أسبوع على آخر نسخة احتياطية 💾'), 1200);
+      }
+    }
+
+    // التنقل بين التبويبات
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.dataset.tab;
+        ['tabHome', 'tabAdd', 'tabLedger', 'tabBackup', 'tabSettings'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== targetTab);
+        });
+        document.querySelectorAll('.nav-item').forEach(nav => {
+          nav.classList.toggle('active', nav.dataset.tab === targetTab);
+        });
+        if (targetTab === 'tabAdd') {
+          document.getElementById('debtDueDate').value = localToday();
+        }
+      });
+    });
+
+    // إضافة دين جديد
+    document.getElementById('addDebtForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = Number(parseFloat(document.getElementById('debtAmount').value).toFixed(2));
+      if (!amount || amount <= 0) {
+        showToast('أدخل مبلغاً صحيحاً');
+        return;
+      }
+      const newDebt = {
+        id: 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        customer: document.getElementById('debtCustomer').value.trim(),
+        phone: document.getElementById('debtPhone').value.trim(),
+        category: document.getElementById('debtCategory').value,
+        originalAmount: amount,
+        remaining: amount,
+        type: 'credit',
+        payments: [],
+        dueDate: document.getElementById('debtDueDate').value,
+        notes: document.getElementById('debtNotes').value.trim(),
+        updatedAt: localToday()
+      };
+      let cust = findCustomer(newDebt.customer, newDebt.phone);
+      if (cust) {
+        const owed = state.debts.filter(x => x.customerId === cust.id).reduce((s, x) => s + Number(x.remaining || 0), 0);
+        if (cust.creditLimit > 0 && owed + amount > cust.creditLimit &&
+            !confirm(`العميل ${cust.name} عليه ${formatMoney(owed)} والحد الائتماني ${formatMoney(cust.creditLimit)}. الدين الجديد هيعدّي الحد. تكمّل؟`)) return;
+        if (!cust.phone && newDebt.phone) cust.phone = newDebt.phone;
+      } else {
+        cust = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: newDebt.customer, phone: newDebt.phone, creditLimit: 0 };
+        state.customers.push(cust);
+      }
+      readExtra('add', newDebt);
+      newDebt.customerId = cust.id;
+      newDebt.customer = cust.name;
+      newDebt.phone = cust.phone || newDebt.phone;
+      state.debts.unshift(newDebt);
+      addLog(`إضافة دين جديد للعميل ${newDebt.customer} بقيمة ${formatMoney(amount)} (استحقاق: ${newDebt.dueDate})`);
+      saveState();
+      e.target.reset();
+      renderDebts();
+      showToast('تم حفظ الدين الجديد');
+      document.querySelector('.nav-item[data-tab="tabHome"]').click();
+    });
+
+    // البحث وتقفيل اليومية
+    document.getElementById('searchInput').addEventListener('input', renderDebts);
+
+    document.getElementById('closeDayBtn').addEventListener('click', () => {
+      addLog(`تقفيل يومية بتاريخ ${localToday()} — المحصّل اليوم: ${formatMoney(collectedToday())}`);
+      showToast('تم تسجيل تقفيل اليومية في السجل');
+    });
+
+    // الثيمات والألوان والإعدادات
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.appearance.theme = state.appearance.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyAppearanceAndBranding();
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.appearance.theme = btn.dataset.mode;
+        saveState();
+        applyAppearanceAndBranding();
+      });
+    });
+
+    document.querySelectorAll('[data-accent]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.appearance.accent = btn.dataset.accent;
+        saveState();
+        applyAppearanceAndBranding();
+      });
+    });
+
+    function populateSettingsFields() {
+      document.getElementById('setStoreName').value = state.branding.name;
+      document.getElementById('setStoreSub').value = state.branding.subtitle;
+      document.getElementById('setUsername').value = state.security.username;
+      document.getElementById('setLoginPass').value = '';
+      updateNotifyUi();
+      document.getElementById('setDeletePass').value = '';
+    }
+
+    document.getElementById('setLogoFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.branding.logoDataUrl = reader.result;
+        saveState();
+        applyAppearanceAndBranding();
+        showToast('تم تحميل شعار المحل');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('saveBrandingBtn').addEventListener('click', () => {
+      state.branding.name = document.getElementById('setStoreName').value.trim() || 'براند ستور';
+      state.branding.subtitle = document.getElementById('setStoreSub').value.trim() || 'إدارة الحسابات';
+      saveState();
+      applyAppearanceAndBranding();
+      showToast('تم حفظ هوية المحل');
+    });
+
+    document.getElementById('saveSecurityBtn').addEventListener('click', async () => {
+      const u = document.getElementById('setUsername').value.trim();
+      const lp = document.getElementById('setLoginPass').value.trim();
+      const dp = document.getElementById('setDeletePass').value.trim();
+      if (!u) { showToast('أدخل اسم المستخدم'); return; }
+      state.security.username = u;
+      if (lp) state.security.loginHash = await sha(lp);
+      if (dp) state.security.deleteHash = await sha(dp);
+      const pin = document.getElementById('setPin').value.trim();
+      if (pin) {
+        if (!/^\d{4,8}$/.test(pin)) { showToast('الـ PIN لازم يكون 4 إلى 8 أرقام'); return; }
+        state.security.pinHash = await sha('pin|' + pin);
+        document.getElementById('setPin').value = '';
+      }
+      saveState();
+      populateSettingsFields();
+      showToast('تم تحديث بيانات الأمان');
+    });
+
+    document.getElementById('addCategoryBtn').addEventListener('click', () => {
+      const val = document.getElementById('newCategoryInput').value.trim();
+      if (!val) return;
+      if (!state.categories.includes(val)) {
+        state.categories.push(val);
+        saveState();
+        renderCategories();
+        document.getElementById('newCategoryInput').value = '';
+        showToast('تم إضافة القسم الجديد');
+      }
+    });
+
+    // تصدير واستيراد JSON
+    async function exportBackupJson() {
+      const ok = await saveFile(`brand-store-debts-${localToday()}.json`, JSON.stringify({ ...state, security: undefined }, null, 2), 'application/json');
+      if (ok) { state.lastBackup = localToday(); saveState(); showToast('تم تصدير النسخة الاحتياطية'); }
+    }
+
+    document.getElementById('exportJsonBtn').addEventListener('click', exportBackupJson);
+    document.getElementById('quickExportBtn').addEventListener('click', exportBackupJson);
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!imported || !Array.isArray(imported.debts)) {
+            showToast('ملف JSON غير صالح');
+            return;
+          }
+          if (!confirm('سيتم استبدال كل البيانات الحالية بالنسخة المستوردة. متابعة؟')) return;
+          state = normalize({ ...imported, security: state.security });
+          saveState();
+          applyAppearanceAndBranding();
+          populateSettingsFields();
+          renderCategories();
+          renderDebts();
+          renderLogs();
+          showToast('تم استيراد البيانات بنجاح');
+        } catch {
+          showToast('تعذر قراءة ملف النسخة الاحتياطية');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    const AppPlug = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (AppPlug) {
+      AppPlug.addListener('backButton', () => {
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) { closeModal(); return; }
+        const inApp = !document.getElementById('mainApp').classList.contains('hidden');
+        if (inApp && document.getElementById('tabHome').classList.contains('hidden')) {
+          document.querySelector('.nav-item[data-tab="tabHome"]').click();
+          return;
+        }
+        AppPlug.exitApp();
+      });
+    }
+    let hiddenAt = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 60000) document.getElementById('lockAppBtn').click();
+    });
+
+    document.getElementById('notifyBtn').addEventListener('click', async () => {
+      const ln = LN();
+      if (!ln) return;
+      const turnOn = state.notify === false;
+      if (turnOn) {
+        const r = await ln.requestPermissions();
+        if (r.display !== 'granted') { showToast('لازم تسمح بالإشعارات من إعدادات الموبايل'); return; }
+      }
+      state.notify = turnOn;
+      saveState();
+      updateNotifyUi();
+      showToast(turnOn ? 'تم تفعيل التنبيهات' : 'تم إيقاف التنبيهات');
+    });
+    document.getElementById('debtCustomer').addEventListener('change', e => {
+      const c = findCustomer(e.target.value, '');
+      const ph = document.getElementById('debtPhone');
+      if (c && c.phone && !ph.value) ph.value = c.phone;
+    });
+    (async () => { const ln = LN(); if (ln && state.notify !== false) { try { await ln.requestPermissions(); } catch (e) {} } })();
+
+    document.getElementById('addExtra').innerHTML = extraFields('add', {});
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('pickContactBtn').addEventListener('click', async () => {
+      const C = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Contacts;
+      if (!C) { showToast('متاحة في نسخة الموبايل فقط'); return; }
+      try {
+        const r = await C.pickContact({ projection: { name: true, phones: true } });
+        const c = r.contact || r;
+        const ph = c.phones && c.phones[0] && c.phones[0].number;
+        const nm = c.name && (c.name.display || c.name.given);
+        if (ph) document.getElementById('debtPhone').value = ph;
+        if (nm && !document.getElementById('debtCustomer').value) document.getElementById('debtCustomer').value = nm;
+      } catch (e) { showToast('تعذر اختيار جهة الاتصال'); }
+    });
+
+    let forcePass = false;
+    function showAuthMode() {
+      const pin = !!state.security.pinHash && !forcePass;
+      document.getElementById('pinForm').classList.toggle('hidden', !pin);
+      document.getElementById('loginForm').classList.toggle('hidden', pin);
+      document.getElementById('bioBtn').classList.toggle('hidden', !(state.security.bio && NB()));
+    }
+    function enterApp() { sessionStorage.setItem(SESSION_KEY, '1'); unlockApp(); }
+    document.getElementById('pinForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      await securityReady;
+      if ((await sha('pin|' + document.getElementById('pinInput').value)) === state.security.pinHash) { document.getElementById('pinInput').value = ''; enterApp(); }
+      else showToast('الـ PIN غير صحيح');
+    });
+    document.getElementById('usePassBtn').addEventListener('click', () => { forcePass = true; showAuthMode(); });
+    document.getElementById('bioBtn').addEventListener('click', async () => {
+      try { await NB().verifyIdentity({ reason: 'فتح دفتر الآجل', title: 'براند ستور' }); enterApp(); }
+      catch (e) { showToast('فشل التحقق بالبصمة'); }
+    });
+    document.getElementById('lockAppBtn').addEventListener('click', () => { forcePass = false; showAuthMode(); });
+    document.getElementById('clearPinBtn').addEventListener('click', () => { delete state.security.pinHash; saveState(); showToast('تم إلغاء الـ PIN'); });
+    document.getElementById('bioToggleBtn').addEventListener('click', async () => {
+      if (!NB()) return;
+      try {
+        if (!state.security.bio) await NB().verifyIdentity({ reason: 'تفعيل الدخول بالبصمة', title: 'براند ستور' });
+        state.security.bio = !state.security.bio;
+        saveState(); updateNotifyUi();
+      } catch (e) { showToast('تعذر تفعيل البصمة'); }
+    });
+    showAuthMode();
+
+    // تهيئة أولية
+    applyAppearanceAndBranding();
+    document.getElementById('debtDueDate').value = localToday();
+    if (sessionStorage.getItem(SESSION_KEY) === '1') {
+      unlockApp();
+    }
+  </script>
+</body>
+</html>

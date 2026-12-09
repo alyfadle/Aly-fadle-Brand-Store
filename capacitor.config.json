@@ -1,0 +1,6 @@
+{
+  "appId": "com.brandstore.ledger",
+  "appName": "براند ستور",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
