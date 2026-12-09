@@ -668,6 +668,27 @@
         transform: translateY(0);
       }
     }
+    .sortable-item { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .dragging { outline: 2px solid var(--accent); box-shadow: 0 18px 40px rgba(0,0,0,.5) !important; }
+    body.hide-amounts #totalDebtsAmount, body.hide-amounts #collectedTodayAmount, body.hide-amounts #reportsBox strong { filter: blur(9px); user-select: none; }
+
+    html[data-skin="aurora"] { --bg-primary:#0a0f24; --bg-secondary:rgba(255,255,255,.07); --bg-card:rgba(255,255,255,.09); --bg-elevated:rgba(255,255,255,.14); --text-primary:#f8fafc; --text-secondary:#b6c2dd; --border-color:rgba(255,255,255,.2); --shadow:0 10px 40px rgba(80,60,255,.25); }
+    html[data-skin="aurora"] body { background: radial-gradient(circle at 15% 10%, rgba(124,58,237,.5), transparent 45%), radial-gradient(circle at 85% 30%, rgba(14,165,233,.42), transparent 45%), radial-gradient(circle at 40% 95%, rgba(236,72,153,.38), transparent 50%), #0a0f24; background-attachment: fixed; }
+    html[data-skin="sunset"] { --bg-primary:#1a0f1f; --bg-secondary:rgba(255,255,255,.07); --bg-card:rgba(255,255,255,.09); --bg-elevated:rgba(255,255,255,.14); --text-primary:#fff7ed; --text-secondary:#f3c7b0; --border-color:rgba(255,255,255,.2); --shadow:0 10px 36px rgba(0,0,0,.35); }
+    html[data-skin="sunset"] body { background: linear-gradient(165deg, #2b1055 0%, #7a2e5c 55%, #d9622b 100%); background-attachment: fixed; }
+    html[data-skin="aurora"] .panel, html[data-skin="aurora"] .debt-card, html[data-skin="aurora"] .hero-summary, html[data-skin="aurora"] .stat-box, html[data-skin="aurora"] .auth-card,
+    html[data-skin="sunset"] .panel, html[data-skin="sunset"] .debt-card, html[data-skin="sunset"] .hero-summary, html[data-skin="sunset"] .stat-box, html[data-skin="sunset"] .auth-card { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    html[data-skin="neon"] { --bg-primary:#05060a; --bg-secondary:#0b0d14; --bg-card:#0d1019; --bg-elevated:#151a2a; --text-primary:#eafff7; --text-secondary:#8391ad; --border-color:rgba(56,189,248,.35); --shadow:none; }
+    html[data-skin="neon"] .panel, html[data-skin="neon"] .debt-card, html[data-skin="neon"] .hero-summary, html[data-skin="neon"] .stat-box, html[data-skin="neon"] .auth-card { box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-soft); }
+    html[data-skin="paper"] { --bg-primary:#f4efe6; --bg-secondary:#fffaf0; --bg-card:#fffdf7; --bg-elevated:#ffe9b8; --text-primary:#111111; --text-secondary:#444444; --border-color:#111111; --shadow:4px 4px 0 #111; }
+    html[data-skin="paper"] .panel, html[data-skin="paper"] .debt-card, html[data-skin="paper"] .hero-summary, html[data-skin="paper"] .stat-box, html[data-skin="paper"] .auth-card, html[data-skin="paper"] .btn, html[data-skin="paper"] .input, html[data-skin="paper"] .chip { border: 2px solid #111; }
+    html[data-skin="paper"] .panel, html[data-skin="paper"] .debt-card, html[data-skin="paper"] .hero-summary, html[data-skin="paper"] .auth-card { box-shadow: 4px 4px 0 #111; }
+
+    html[data-shape="sharp"] { --radius: 6px; }
+    html[data-shape="soft"] { --radius: 30px; }
+    html[data-shape="sharp"] .btn, html[data-shape="sharp"] .input, html[data-shape="sharp"] select, html[data-shape="sharp"] textarea, html[data-shape="sharp"] .chip { border-radius: 6px; }
+    html[data-shape="soft"] .btn, html[data-shape="soft"] .chip { border-radius: 999px; }
+    html[data-shape="soft"] .input, html[data-shape="soft"] select, html[data-shape="soft"] textarea { border-radius: 18px; }
   </style>
 </head>
 <body>
@@ -726,7 +747,12 @@
 
     <!-- تبويب الرئيسية -->
     <main id="tabHome" class="container">
-      <div class="hero-summary">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button type="button" id="dirIn" class="btn btn-primary" style="flex:1;padding:11px">ليا (عند العملاء)</button>
+        <button type="button" id="dirOut" class="btn btn-outline" style="flex:1;padding:11px">عليا (للموردين)</button>
+      </div>
+      <div class="hero-summary" style="position:relative">
+        <button type="button" id="eyeBtn" class="icon-btn" style="position:absolute;top:10px;left:10px" title="إظهار / إخفاء المبالغ">👁️</button>
         <div class="hero-label">إجمالي الديون المستحقة حالياً</div>
         <div class="hero-amount" id="totalDebtsAmount">0.00 ج.م</div>
         <div class="stats-grid">
@@ -734,7 +760,7 @@
             <small>المحصّل اليوم</small>
             <strong id="collectedTodayAmount" style="color: var(--success);">0.00 ج.م</strong>
           </div>
-          <div class="stat-box">
+          <div class="stat-box" id="overdueBox" style="cursor:pointer">
             <small>ديون متأخرة / مستحقة</small>
             <strong id="overdueCountText" style="color: var(--danger);">0 عملاء</strong>
           </div>
@@ -745,6 +771,7 @@
 
       <div class="chips-row" id="categoryChips"></div>
 
+      <div id="orderBar" class="hidden" style="font-size:12px;color:var(--text-secondary);margin:6px 2px;display:flex;justify-content:space-between;align-items:center"><span>ترتيب يدوي — اضغط مطولاً على أي دين لتحريكه</span><button type="button" class="btn btn-outline" style="padding:4px 10px;font-size:12px" id="resetOrderBtn">ترتيب تلقائي ↺</button></div>
       <div class="debt-list" id="debtsContainer"></div>
     </main>
 
@@ -753,6 +780,7 @@
       <div class="panel">
         <h2>إضافة عملية آجل / دين جديد</h2>
         <form id="addDebtForm">
+          <div class="form-group"><label>نوع الدين</label><select id="debtDir" class="input"><option value="in">ليا — عند عميل</option><option value="out">عليا — لمورد أو جهة</option></select></div>
           <div class="form-group">
             <label>اسم العميل *</label>
             <input type="text" id="debtCustomer" class="input" list="custList" autocomplete="off" placeholder="الاسم الثلاثي للعميل" required />
@@ -830,6 +858,10 @@
           <input type="text" id="setStoreSub" class="input" />
         </div>
         <div class="form-group">
+          <label>رسالة الترحيب (شاشة الدخول)</label>
+          <textarea id="setWelcome" class="input" rows="2"></textarea>
+        </div>
+        <div class="form-group">
           <label>رفع شعار (Logo) مخصص</label>
           <input type="file" id="setLogoFile" accept="image/*" class="input" />
         </div>
@@ -852,6 +884,24 @@
             <button type="button" class="swatch-btn" data-accent="emerald">زمردي (Emerald)</button>
             <button type="button" class="swatch-btn" data-accent="royal">أزرق ملكي (Royal)</button>
             <button type="button" class="swatch-btn" data-accent="crimson">قرمزي (Crimson)</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>الشكل العام (Style) — غير الكلاسيكي بيحدد الوضع الليلي/النهاري بنفسه</label>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn" data-skin="classic">كلاسيكي</button>
+            <button type="button" class="swatch-btn" data-skin="aurora">زجاجي (Aurora)</button>
+            <button type="button" class="swatch-btn" data-skin="neon">نيون (Neon)</button>
+            <button type="button" class="swatch-btn" data-skin="sunset">غروب (Sunset)</button>
+            <button type="button" class="swatch-btn" data-skin="paper">ورقي جريء (Paper)</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>شكل الحواف</label>
+          <div class="theme-swatches">
+            <button type="button" class="swatch-btn" data-shape="round">مستدير</button>
+            <button type="button" class="swatch-btn" data-shape="sharp">حاد</button>
+            <button type="button" class="swatch-btn" data-shape="soft">كبسولة</button>
           </div>
         </div>
       </div>
@@ -883,7 +933,8 @@
 
       <div class="panel">
         <h2>إدارة الأقسام</h2>
-        <div id="catList" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">اضغط مطولاً على القسم واسحبه لتغيير ترتيبه</p>
+        <div id="catList" style="margin-bottom:10px"></div>
         <div style="display: flex; gap: 8px;">
           <input type="text" id="newCategoryInput" class="input" placeholder="اسم قسم جديد..." />
           <button type="button" id="addCategoryBtn" class="btn btn-edit" style="white-space: nowrap;">إضافة</button>
@@ -937,11 +988,14 @@
       branding: {
         name: 'براند ستور',
         subtitle: 'اسطنها • إدارة الآجل والحسابات',
-        logoDataUrl: ''
+        logoDataUrl: '',
+        welcome: 'أهلاً بك في نظام إدارة الآجل والديون الذكي'
       },
       appearance: {
         theme: 'dark',
-        accent: 'gold'
+        accent: 'gold',
+        skin: 'classic',
+        shape: 'round'
       },
       security: {
         username: 'admin',
@@ -970,9 +1024,9 @@
     function custKey(d) {
       return d.customerId || normPhone(d.phone) || String(d.customer || '').trim().toLowerCase();
     }
-    function collectedToday() {
+    function collectedToday(dir = 'in') {
       const t = localToday();
-      return state.debts.reduce((s, d) => s + d.payments.filter(p => p.date === t && p.kind === 'pay').reduce((a, p) => a + p.amount, 0), 0);
+      return state.debts.filter(d => d.dir === dir).reduce((s, d) => s + d.payments.filter(p => p.date === t && p.kind === 'pay').reduce((a, p) => a + p.amount, 0), 0);
     }
     function openExternal(url) {
       const P = window.Capacitor && window.Capacitor.Plugins;
@@ -983,6 +1037,7 @@
       const o = {
         id: d.id || 'd_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         type: d.type || 'credit',
+        dir: d.dir === 'out' ? 'out' : 'in',
         customer: String(d.customer || '').trim(),
         phone: String(d.phone || ''),
         category: d.category || 'أخرى',
@@ -1091,10 +1146,14 @@
     function applyAppearanceAndBranding() {
       document.documentElement.setAttribute('data-theme', state.appearance.theme);
       document.documentElement.setAttribute('data-accent', state.appearance.accent);
+      document.documentElement.setAttribute('data-skin', state.appearance.skin || 'classic');
+      document.documentElement.setAttribute('data-shape', state.appearance.shape || 'round');
+      document.body.classList.toggle('hide-amounts', !!state.hideAmounts);
+      document.getElementById('eyeBtn').textContent = state.hideAmounts ? '🙈' : '👁️';
       document.getElementById('themeToggleBtn').textContent = state.appearance.theme === 'dark' ? '☀️' : '🌙';
 
       document.getElementById('authStoreName').textContent = state.branding.name;
-      document.getElementById('authStoreSub').textContent = state.branding.subtitle;
+      document.getElementById('authStoreSub').textContent = state.branding.welcome;
       document.getElementById('headerStoreName').textContent = state.branding.name;
       document.getElementById('headerStoreLocation').textContent = state.branding.subtitle;
 
@@ -1116,6 +1175,8 @@
       document.querySelectorAll('[data-accent]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.accent === state.appearance.accent);
       });
+      document.querySelectorAll('.swatch-btn[data-skin]').forEach(b => b.classList.toggle('active', b.dataset.skin === (state.appearance.skin || 'classic')));
+      document.querySelectorAll('.swatch-btn[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === (state.appearance.shape || 'round')));
     }
 
     function getDueBadge(dueDateStr) {
@@ -1140,8 +1201,9 @@
 
       const selectableCats = state.categories.filter(c => c !== 'الكل');
       selectEl.innerHTML = selectableCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      document.getElementById('catList').innerHTML = selectableCats.map(c => `<span class="chip">${escapeHtml(c)} <button type="button" class="icon-btn" style="width:22px;height:22px" data-delcat="${escapeHtml(c)}">✕</button></span>`).join('');
+      document.getElementById('catList').innerHTML = selectableCats.map(c => `<div class="sortable-item cat-row" data-id="${escapeHtml(c)}" style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:6px;background:var(--bg-elevated)"><span style="opacity:.5">⋮⋮</span><span style="flex:1">${escapeHtml(c)}</span><button type="button" class="icon-btn" data-rencat="${escapeHtml(c)}">✏️</button><button type="button" class="icon-btn" data-delcat="${escapeHtml(c)}">✕</button></div>`).join('');
       document.querySelectorAll('[data-delcat]').forEach(b => b.addEventListener('click', () => deleteCategory(b.dataset.delcat)));
+      document.querySelectorAll('[data-rencat]').forEach(b => b.addEventListener('click', () => renameCategory(b.dataset.rencat)));
 
       chipsContainer.querySelectorAll('.chip').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1156,17 +1218,19 @@
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const container = document.getElementById('debtsContainer');
       renderReports(); renderTrash();
+      document.getElementById('orderBar').classList.toggle('hidden', !state.manualSort);
       document.getElementById('custList').innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
 
-      const totalRemaining = state.debts.reduce((sum, d) => sum + Number(d.remaining || 0), 0);
+      const dirDebts = state.debts.filter(d => d.dir === currentDir);
+      const totalRemaining = dirDebts.reduce((sum, d) => sum + Number(d.remaining || 0), 0);
       const today = localToday();
-      const overdueOrDue = new Set(state.debts.filter(d => Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).map(custKey)).size;
+      const overdueOrDue = new Set(dirDebts.filter(d => Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).map(custKey)).size;
 
       animateValue(document.getElementById('totalDebtsAmount'), totalRemaining, ' ج.م', false);
-      animateValue(document.getElementById('collectedTodayAmount'), collectedToday(), ' ج.م', false);
-      animateValue(document.getElementById('overdueCountText'), overdueOrDue, ' عملاء', true);
+      animateValue(document.getElementById('collectedTodayAmount'), collectedToday(currentDir), ' ج.م', false);
+      animateValue(document.getElementById('overdueCountText'), overdueOrDue, currentDir === 'out' ? ' جهات' : ' عملاء', true);
 
-      const filtered = state.debts.slice().sort((a, b) => (Number(a.remaining) > 0 ? 0 : 1) - (Number(b.remaining) > 0 ? 0 : 1) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).filter(d => {
+      const filtered = dirDebts.slice().sort(debtSorter).filter(d => {
         const matchCat = selectedCategory === 'الكل' || d.category === selectedCategory;
         const matchSearch =
           !query ||
@@ -1186,7 +1250,7 @@
 
       container.innerHTML = filtered
         .map((d, idx) => `
-          <article class="debt-card" style="animation-delay: ${Math.min(idx * 45, 270)}ms">
+          <article class="debt-card sortable-item" data-id="${d.id}" style="animation-delay: ${Math.min(idx * 45, 270)}ms">
             <div class="debt-top">
               <div>
                 <div class="debt-name" style="cursor:pointer;text-decoration:underline dotted" onclick="openStatement('${d.id}')">${escapeHtml(d.customer)}</div>
@@ -1207,7 +1271,7 @@
             <div class="debt-actions">
               <button type="button" class="btn btn-success" onclick="openPayModal('${d.id}')">سداد</button>
               <button type="button" class="btn btn-edit" onclick="openEditModal('${d.id}')">تعديل</button>
-              <button type="button" class="btn btn-whatsapp" onclick="sendWhatsapp('${d.id}')">واتساب</button>
+              ${d.dir === 'out' ? '' : `<button type="button" class="btn btn-whatsapp" onclick="sendWhatsapp('${d.id}')">واتساب</button>`}
               <button type="button" class="btn btn-danger" onclick="openDeleteModal('${d.id}')">حذف</button>
             </div>
           </article>
@@ -1273,7 +1337,7 @@
             <label>قيمة الدفعة المحصّلة (ج.م)</label>
             <input type="number" step="0.01" min="0.01" max="${debt.remaining}" id="payAmount" class="input" value="${debt.remaining}" required />
           </div>
-          <div class="form-group"><label>نوع العملية</label><select id="payKind" class="input"><option value="pay">تحصيل</option><option value="discount">خصم</option><option value="writeoff">إعدام دين</option></select></div>
+          <div class="form-group"><label>نوع العملية</label><select id="payKind" class="input"><option value="pay">${debt.dir === 'out' ? 'سداد' : 'تحصيل'}</option><option value="discount">خصم</option><option value="writeoff">إعدام دين</option></select></div>
           <div class="form-group"><label>ملاحظة / سبب (إلزامي للخصم والإعدام)</label><input id="payNote" class="input" /></div>
           <div class="form-group"><label>المحصّل</label><input id="payBy" class="input" value="${escapeHtml(state.lastStaff || '')}" /></div>
           <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">تأكيد</button>
@@ -1438,6 +1502,141 @@
       saveState(); renderCategories(); renderDebts();
     }
 
+    function debtSorter(a, b) {
+      if (state.manualSort) {
+        const o = state.order || [];
+        const ia = o.indexOf(a.id), ib = o.indexOf(b.id);
+        return (ia < 0 ? -1 : ia) - (ib < 0 ? -1 : ib);
+      }
+      return (Number(a.remaining) > 0 ? 0 : 1) - (Number(b.remaining) > 0 ? 0 : 1) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999');
+    }
+
+    function makeSortable(box, sel, onDrop) {
+      let timer = null, drag = null, sx = 0, sy = 0, ly = 0, lastDrag = 0;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      const update = y => {
+        const el = drag.el;
+        el.style.transform = 'none';
+        const h = el.offsetHeight;
+        const others = Array.from(box.querySelectorAll(sel)).filter(x => x !== el);
+        el.style.display = 'none';
+        const rects = others.map(o => o.getBoundingClientRect());
+        el.style.display = '';
+        const center = y - drag.grab + h / 2;
+        let before = null;
+        for (let i = 0; i < others.length; i++) { if (center < rects[i].top + rects[i].height / 2) { before = others[i]; break; } }
+        if (el.nextElementSibling !== before) box.insertBefore(el, before);
+        el.style.transform = `translateY(${y - drag.grab - el.getBoundingClientRect().top}px)`;
+      };
+      const loop = () => {
+        if (!drag) return;
+        if (drag.y < 90) window.scrollBy(0, -14); else if (drag.y > window.innerHeight - 110) window.scrollBy(0, 14);
+        update(drag.y);
+        drag.raf = requestAnimationFrame(loop);
+      };
+      const onTouchMove = e => { e.preventDefault(); if (drag) drag.y = e.touches[0].clientY; };
+      const onPtrMove = e => { if (drag && e.pointerType === 'mouse') drag.y = e.clientY; };
+      const onPtrEnd = e => { if (e.pointerType === 'mouse') end(); };
+      function end() {
+        if (!drag) return;
+        const el = drag.el;
+        cancelAnimationFrame(drag.raf);
+        drag = null;
+        lastDrag = Date.now();
+        el.classList.remove('dragging');
+        el.style.transform = ''; el.style.position = ''; el.style.zIndex = ''; el.style.animation = '';
+        el.removeEventListener('touchmove', onTouchMove);
+        el.removeEventListener('touchend', end);
+        el.removeEventListener('touchcancel', end);
+        document.removeEventListener('pointermove', onPtrMove);
+        document.removeEventListener('pointerup', onPtrEnd);
+        document.removeEventListener('pointercancel', onPtrEnd);
+        onDrop(Array.from(box.querySelectorAll(sel)).map(x => x.dataset.id));
+      }
+      function start(el) {
+        drag = { el, grab: ly - el.getBoundingClientRect().top, y: ly, raf: 0 };
+        el.classList.add('dragging');
+        el.style.animation = 'none'; el.style.position = 'relative'; el.style.zIndex = '50';
+        if (navigator.vibrate) navigator.vibrate(25);
+        el.addEventListener('touchmove', onTouchMove, { passive: false });
+        el.addEventListener('touchend', end);
+        el.addEventListener('touchcancel', end);
+        document.addEventListener('pointermove', onPtrMove);
+        document.addEventListener('pointerup', onPtrEnd);
+        document.addEventListener('pointercancel', onPtrEnd);
+        loop();
+      }
+      box.addEventListener('pointerdown', e => {
+        if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        if (e.target.closest('button, input, select, textarea, a')) return;
+        const el = e.target.closest(sel);
+        if (!el || !box.contains(el)) return;
+        sx = e.clientX; sy = e.clientY; ly = e.clientY;
+        cancel();
+        timer = setTimeout(() => { timer = null; start(el); }, 450);
+      });
+      box.addEventListener('pointermove', e => {
+        ly = e.clientY;
+        if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel();
+      });
+      box.addEventListener('pointerup', cancel);
+      box.addEventListener('pointercancel', cancel);
+      box.addEventListener('contextmenu', e => { if (timer || drag) e.preventDefault(); });
+      box.addEventListener('click', e => { if (Date.now() - lastDrag < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+    }
+
+    window.renameCategory = function(name) {
+      if (name === 'أخرى') { showToast('قسم "أخرى" أساسي ولا يمكن تغيير اسمه'); return; }
+      openModal(`<div class="modal-head"><h3>تعديل اسم القسم</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+        <div class="form-group"><input id="catNewName" class="input" value="${escapeHtml(name)}" /></div>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:11px" onclick="applyRenameCategory(${state.categories.indexOf(name)})">حفظ الاسم</button>`);
+    };
+    window.applyRenameCategory = function(i) {
+      const old = state.categories[i];
+      const n = document.getElementById('catNewName').value.trim();
+      if (!old || old === 'الكل' || old === 'أخرى') return;
+      if (!n) { showToast('اكتب اسم القسم'); return; }
+      if (n === old) { closeModal(); return; }
+      if (state.categories.includes(n)) { showToast('الاسم مستخدم بالفعل'); return; }
+      state.categories[i] = n;
+      state.debts.concat(state.trash).forEach(d => { if (d.category === old) d.category = n; });
+      if (selectedCategory === old) selectedCategory = n;
+      saveState(); closeModal(); renderCategories(); renderDebts();
+      showToast('تم تعديل اسم القسم');
+    };
+
+    window.openOverdueList = function() {
+      const today = localToday(), out = currentDir === 'out';
+      const groups = {};
+      state.debts.filter(d => d.dir === currentDir && Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).forEach(d => {
+        const g = groups[d.customerId] = groups[d.customerId] || { id: d.id, name: d.customer, phone: d.phone, total: 0, n: 0, oldest: d.dueDate };
+        g.total += Number(d.remaining); g.n++;
+        if (d.dueDate < g.oldest) g.oldest = d.dueDate;
+      });
+      const list = Object.values(groups).sort((a, b) => a.oldest.localeCompare(b.oldest));
+      const sum = list.reduce((s, g) => s + g.total, 0);
+      const rows = list.map(g => {
+        const dl = Math.floor((new Date(today) - new Date(g.oldest)) / 864e5);
+        return `<div style="padding:10px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:8px;cursor:pointer" onclick="openStatement('${g.id}')">
+          <div style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>${escapeHtml(g.name)}</span><span style="color:var(--danger)">${formatMoney(g.total)}</span></div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${dl > 0 ? 'متأخر ' + dl + ' يوم' : 'مستحق اليوم'} · ${g.n} دين${g.phone ? ' · ' + escapeHtml(g.phone) : ''}</div></div>`;
+      }).join('');
+      openModal(`<div class="modal-head"><h3>${out ? 'مستحقات عليك متأخرة / اليوم' : 'العملاء المتأخرين / المستحقين اليوم'}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+        ${list.length ? `<p style="margin-bottom:10px">الإجمالي: <strong style="color:var(--danger)">${formatMoney(sum)}</strong> — ${list.length} ${out ? 'جهة' : 'عميل'}</p>${rows}` : '<p style="text-align:center;padding:20px">مفيش حد متأخر 🎉</p>'}`);
+    };
+
+    let currentDir = 'in';
+    function updateDirUi() {
+      const out = currentDir === 'out';
+      document.getElementById('dirIn').className = 'btn ' + (out ? 'btn-outline' : 'btn-primary');
+      document.getElementById('dirOut').className = 'btn ' + (out ? 'btn-primary' : 'btn-outline');
+      document.querySelector('#tabHome .hero-label').textContent = out ? 'إجمالي الديون اللي عليّا للموردين والجهات' : 'إجمالي الديون المستحقة حالياً';
+      const sm = document.querySelectorAll('#tabHome .stat-box small');
+      if (sm[0]) sm[0].textContent = out ? 'المسدّد اليوم' : 'المحصّل اليوم';
+      if (sm[1]) sm[1].textContent = out ? 'مستحقات متأخرة / قريبة' : 'ديون متأخرة / مستحقة';
+      document.getElementById('searchInput').placeholder = out ? 'ابحث باسم المورد أو الجهة أو الملاحظات...' : 'ابحث باسم العميل، رقم الهاتف، أو الملاحظات...';
+      document.getElementById('debtDir').value = currentDir;
+    }
     const NB = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeBiometric;
     const KIND_NAME = { pay: 'دفعة', adjust: 'تعديل', legacy: 'مدفوع سابقاً', discount: 'خصم', writeoff: 'إعدام' };
     const LN = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
@@ -1453,7 +1652,7 @@
         const now = new Date(), today = localToday(), byDate = {};
         let od = 0, odSum = 0;
         state.debts.forEach(d => {
-          if (!(Number(d.remaining) > 0) || !d.dueDate) return;
+          if (d.dir === 'out' || !(Number(d.remaining) > 0) || !d.dueDate) return;
           if (d.dueDate < today) { od++; odSum += Number(d.remaining); }
           else { const b = byDate[d.dueDate] = byDate[d.dueDate] || { n: 0, s: 0 }; b.n++; b.s += Number(d.remaining); }
         });
@@ -1467,6 +1666,23 @@
           const at = new Date(); at.setHours(9, 0, 0, 0);
           if (at <= now) at.setDate(at.getDate() + 1);
           list.push({ id: 1, title: state.branding.name + ' — ديون متأخرة', body: `${od} دين متأخر بإجمالي ${formatMoney(odSum)}`, schedule: { at } });
+        }
+        const outDue = {};
+        let od2 = 0, od2Sum = 0;
+        state.debts.forEach(d => {
+          if (d.dir !== 'out' || !(Number(d.remaining) > 0) || !d.dueDate) return;
+          if (d.dueDate < today) { od2++; od2Sum += Number(d.remaining); return; }
+          const b = outDue[d.dueDate] = outDue[d.dueDate] || { n: 0, s: 0 }; b.n++; b.s += Number(d.remaining);
+        });
+        Object.keys(outDue).sort().slice(0, 60).forEach(ds => {
+          const [y, m, dd] = ds.split('-').map(Number);
+          const at = new Date(y, m - 1, dd, 9, 0);
+          if (at > now) list.push({ id: 1000000000 + Number(ds.replace(/-/g, '')), title: state.branding.name + ' — لازم تسدد اليوم', body: `${outDue[ds].n} دين عليك بإجمالي ${formatMoney(outDue[ds].s)}`, schedule: { at } });
+        });
+        if (od2) {
+          const at = new Date(); at.setHours(9, 0, 0, 0);
+          if (at <= now) at.setDate(at.getDate() + 1);
+          list.push({ id: 2, title: state.branding.name + ' — ديون عليك متأخرة', body: `${od2} دين عليك متأخر بإجمالي ${formatMoney(od2Sum)}`, schedule: { at } });
         }
         if (list.length) await ln.schedule({ notifications: list });
       } catch (e) {}
@@ -1511,7 +1727,7 @@
       const days = s => Math.floor((new Date(t) - new Date(s)) / 864e5);
       const b = [{ n: 'غير مستحق بعد', c: 0, s: 0 }, { n: 'متأخر 1–30 يوم', c: 0, s: 0 }, { n: 'متأخر 31–60 يوم', c: 0, s: 0 }, { n: 'متأخر +60 يوم', c: 0, s: 0 }];
       const by = {}; let mon = 0;
-      state.debts.forEach(d => {
+      state.debts.filter(d => d.dir === currentDir).forEach(d => {
         d.payments.forEach(p => { if (p.kind === 'pay' && String(p.date).slice(0, 7) === month) mon += p.amount; });
         const r = Number(d.remaining) || 0;
         if (r <= 0) return;
@@ -1521,10 +1737,10 @@
       });
       const row = (a, v) => `<div style="display:flex;justify-content:space-between"><span>${a}</span><strong>${formatMoney(v)}</strong></div>`;
       const top = Object.entries(by).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([id, v]) => { const c = state.customers.find(x => x.id === id); return row(escapeHtml(c ? c.name : '-'), v); }).join('');
-      document.getElementById('reportsBox').innerHTML = `<h2>التقارير</h2><div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
-        ${row('المحصّل اليوم', collectedToday())}${row('المحصّل هذا الشهر', mon)}
+      document.getElementById('reportsBox').innerHTML = `<h2>التقارير — ${currentDir === 'out' ? 'اللي عليّا' : 'اللي ليا'}</h2><div style="font-size:13px;display:flex;flex-direction:column;gap:6px">
+        ${row('الصافي (ليا − عليا)', state.debts.reduce((s, x) => s + (x.dir === 'out' ? -1 : 1) * Number(x.remaining || 0), 0))}${row(currentDir === 'out' ? 'المسدّد اليوم' : 'المحصّل اليوم', collectedToday(currentDir))}${row(currentDir === 'out' ? 'المسدّد هذا الشهر' : 'المحصّل هذا الشهر', mon)}
         <div style="font-weight:700;margin-top:6px">أعمار الديون</div>${b.map(x => row(`${x.n} (${x.c})`, x.s)).join('')}
-        <div style="font-weight:700;margin-top:6px">أكبر المدينين</div>${top || '<div style="color:var(--text-secondary)">لا يوجد</div>'}</div>`;
+        <div style="font-weight:700;margin-top:6px">${currentDir === 'out' ? 'أكبر الجهات المستحقة لها' : 'أكبر المدينين'}</div>${top || '<div style="color:var(--text-secondary)">لا يوجد</div>'}</div>`;
     }
     function renderTrash() {
       const box = document.getElementById('trashBox');
@@ -1562,8 +1778,8 @@
     }
     const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     async function exportCsv() {
-      const rows = [['العميل', 'الهاتف', 'القسم', 'الأصل', 'المتبقي', 'الاستحقاق', 'وعد بالسداد', 'ملاحظات', 'سيريال', 'ضمان حتى', 'ضامن', 'الموظف']];
-      state.debts.forEach(d => rows.push([d.customer, d.phone, d.category, d.originalAmount, d.remaining, d.dueDate, d.promiseDate, d.notes, d.serial, d.warrantyUntil, d.guarantor, d.staff]));
+      const rows = [['النوع', 'العميل', 'الهاتف', 'القسم', 'الأصل', 'المتبقي', 'الاستحقاق', 'وعد بالسداد', 'ملاحظات', 'سيريال', 'ضمان حتى', 'ضامن', 'الموظف']];
+      state.debts.forEach(d => rows.push([d.dir === 'out' ? 'عليا' : 'ليا', d.customer, d.phone, d.category, d.originalAmount, d.remaining, d.dueDate, d.promiseDate, d.notes, d.serial, d.warrantyUntil, d.guarantor, d.staff]));
       rows.push([], ['التاريخ', 'العميل', 'النوع', 'المبلغ', 'ملاحظة', 'المحصّل']);
       state.debts.forEach(d => d.payments.forEach(p => rows.push([p.date, d.customer, KIND_NAME[p.kind] || p.kind, p.amount, p.note || '', p.by || ''])));
       await saveFile(`brand-store-${localToday()}.csv`, '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\n'), 'text/csv');
@@ -1603,7 +1819,7 @@
       const base = state.debts.find(x => x.id === id);
       if (!base) return null;
       const key = custKey(base);
-      return { base, list: state.debts.filter(x => custKey(x) === key), cust: state.customers.find(x => x.id === base.customerId) };
+      return { base, list: state.debts.filter(x => custKey(x) === key && x.dir === base.dir), cust: state.customers.find(x => x.id === base.customerId) };
     }
 
     window.openStatement = function(id) {
@@ -1626,7 +1842,7 @@
           <button type="button" class="icon-btn" onclick="closeModal()">✕</button>
         </div>
         <p style="margin-bottom:6px">الإجمالي المستحق: <strong style="color:var(--accent)">${formatMoney(total)}</strong></p>
-        ${c.cust && c.cust.creditLimit > 0 ? `<p style="margin-bottom:12px;font-size:12px;color:${total > c.cust.creditLimit ? 'var(--danger)' : 'var(--text-secondary)'}">الحد الائتماني ${formatMoney(c.cust.creditLimit)} — المتاح ${formatMoney(Math.max(0, c.cust.creditLimit - total))}</p>` : '<div style="margin-bottom:12px"></div>'}
+        ${c.cust && c.base.dir === 'in' && c.cust.creditLimit > 0 ? `<p style="margin-bottom:12px;font-size:12px;color:${total > c.cust.creditLimit ? 'var(--danger)' : 'var(--text-secondary)'}">الحد الائتماني ${formatMoney(c.cust.creditLimit)} — المتاح ${formatMoney(Math.max(0, c.cust.creditLimit - total))}</p>` : '<div style="margin-bottom:12px"></div>'}
         ${rows}
         ${c.cust ? `<details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;margin-bottom:8px">بيانات العميل والحد الائتماني</summary>
           <div class="form-group"><label>الاسم</label><input id="cuName" class="input" value="${escapeHtml(c.cust.name)}" /></div>
@@ -1694,7 +1910,7 @@
       if (u === state.security.username && (await sha(p)) === state.security.loginHash) {
         sessionStorage.setItem(SESSION_KEY, '1');
         unlockApp();
-        if (p === '1234') setTimeout(() => showToast('غيّر كلمة المرور الافتراضية من الإعدادات'), 700);
+        if (p === '1234') setTimeout(() => showToast('غيّر كلمة المرور الافتراضية من الإعدادات'), 3000);
       } else {
         showToast('بيانات الدخول غير صحيحة');
       }
@@ -1714,8 +1930,9 @@
       renderCategories();
       renderDebts();
       renderLogs();
+      if (state.branding.welcome) showToast(state.branding.welcome);
       if (state.debts.length && (!state.lastBackup || Date.now() - new Date(state.lastBackup) > 7 * 864e5)) {
-        setTimeout(() => showToast('مر أكثر من أسبوع على آخر نسخة احتياطية 💾'), 1200);
+        setTimeout(() => showToast('مر أكثر من أسبوع على آخر نسخة احتياطية 💾'), 5200);
       }
     }
 
@@ -1756,10 +1973,11 @@
         notes: document.getElementById('debtNotes').value.trim(),
         updatedAt: localToday()
       };
+      newDebt.dir = document.getElementById('debtDir').value === 'out' ? 'out' : 'in';
       let cust = findCustomer(newDebt.customer, newDebt.phone);
       if (cust) {
-        const owed = state.debts.filter(x => x.customerId === cust.id).reduce((s, x) => s + Number(x.remaining || 0), 0);
-        if (cust.creditLimit > 0 && owed + amount > cust.creditLimit &&
+        const owed = state.debts.filter(x => x.customerId === cust.id && x.dir === 'in').reduce((s, x) => s + Number(x.remaining || 0), 0);
+        if (newDebt.dir === 'in' && cust.creditLimit > 0 && owed + amount > cust.creditLimit &&
             !confirm(`العميل ${cust.name} عليه ${formatMoney(owed)} والحد الائتماني ${formatMoney(cust.creditLimit)}. الدين الجديد هيعدّي الحد. تكمّل؟`)) return;
         if (!cust.phone && newDebt.phone) cust.phone = newDebt.phone;
       } else {
@@ -1770,6 +1988,8 @@
       newDebt.customerId = cust.id;
       newDebt.customer = cust.name;
       newDebt.phone = cust.phone || newDebt.phone;
+      currentDir = newDebt.dir;
+      updateDirUi();
       state.debts.unshift(newDebt);
       addLog(`إضافة دين جديد للعميل ${newDebt.customer} بقيمة ${formatMoney(amount)} (استحقاق: ${newDebt.dueDate})`);
       saveState();
@@ -1813,6 +2033,7 @@
     function populateSettingsFields() {
       document.getElementById('setStoreName').value = state.branding.name;
       document.getElementById('setStoreSub').value = state.branding.subtitle;
+      document.getElementById('setWelcome').value = state.branding.welcome || '';
       document.getElementById('setUsername').value = state.security.username;
       document.getElementById('setLoginPass').value = '';
       updateNotifyUi();
@@ -1835,6 +2056,7 @@
     document.getElementById('saveBrandingBtn').addEventListener('click', () => {
       state.branding.name = document.getElementById('setStoreName').value.trim() || 'براند ستور';
       state.branding.subtitle = document.getElementById('setStoreSub').value.trim() || 'إدارة الحسابات';
+      state.branding.welcome = document.getElementById('setWelcome').value.trim();
       saveState();
       applyAppearanceAndBranding();
       showToast('تم حفظ هوية المحل');
@@ -1990,6 +2212,24 @@
       } catch (e) { showToast('تعذر تفعيل البصمة'); }
     });
     showAuthMode();
+
+    document.getElementById('dirIn').addEventListener('click', () => { currentDir = 'in'; updateDirUi(); renderDebts(); });
+    document.getElementById('dirOut').addEventListener('click', () => { currentDir = 'out'; updateDirUi(); renderDebts(); });
+    updateDirUi();
+    document.getElementById('overdueBox').addEventListener('click', openOverdueList);
+    document.getElementById('eyeBtn').addEventListener('click', () => { state.hideAmounts = !state.hideAmounts; saveState(); applyAppearanceAndBranding(); });
+    document.getElementById('resetOrderBtn').addEventListener('click', () => { state.manualSort = false; saveState(); renderDebts(); });
+    makeSortable(document.getElementById('debtsContainer'), '.debt-card', ids => {
+      state.order = ids.concat((state.order || []).filter(id => !ids.includes(id)));
+      state.manualSort = true;
+      saveState(); renderDebts();
+    });
+    makeSortable(document.getElementById('catList'), '.cat-row', ids => {
+      state.categories = ['الكل'].concat(ids);
+      saveState(); renderCategories();
+    });
+    document.querySelectorAll('.swatch-btn[data-skin]').forEach(b => b.addEventListener('click', () => { state.appearance.skin = b.dataset.skin; saveState(); applyAppearanceAndBranding(); }));
+    document.querySelectorAll('.swatch-btn[data-shape]').forEach(b => b.addEventListener('click', () => { state.appearance.shape = b.dataset.shape; saveState(); applyAppearanceAndBranding(); }));
 
     // تهيئة أولية
     applyAppearanceAndBranding();
