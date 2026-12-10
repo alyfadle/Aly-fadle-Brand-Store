@@ -689,6 +689,7 @@
     html[data-shape="sharp"] .btn, html[data-shape="sharp"] .input, html[data-shape="sharp"] select, html[data-shape="sharp"] textarea, html[data-shape="sharp"] .chip { border-radius: 6px; }
     html[data-shape="soft"] .btn, html[data-shape="soft"] .chip { border-radius: 999px; }
     html[data-shape="soft"] .input, html[data-shape="soft"] select, html[data-shape="soft"] textarea { border-radius: 18px; }
+    #micFab { position: fixed; bottom: 88px; left: 14px; width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent); color: #111; font-size: 24px; box-shadow: var(--shadow); z-index: 30; }
   </style>
 </head>
 <body>
@@ -756,7 +757,7 @@
         <div class="hero-label">إجمالي الديون المستحقة حالياً</div>
         <div class="hero-amount" id="totalDebtsAmount">0.00 ج.م</div>
         <div class="stats-grid">
-          <div class="stat-box">
+          <div class="stat-box" id="collectedBox" style="cursor:pointer">
             <small>المحصّل اليوم</small>
             <strong id="collectedTodayAmount" style="color: var(--success);">0.00 ج.م</strong>
           </div>
@@ -926,6 +927,14 @@
       </div>
 
       <div class="panel">
+        <h2>رسائل الواتساب للمديونين</h2>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">اكتب الرسالة زي ما تحب. المتغيرات بتتبدل تلقائي: {الاسم} {المبلغ} {الاستحقاق} {القسم} {الملاحظات} {المتجر}</p>
+        <div class="form-group"><label>رسالة تذكير دين واحد</label><textarea id="setWaRemind" class="input" rows="4"></textarea></div>
+        <div class="form-group"><label>رسالة كشف الحساب (المتغيرات: {الاسم} {التفاصيل} {الإجمالي} {المتجر})</label><textarea id="setWaStatement" class="input" rows="5"></textarea></div>
+        <div style="display:flex;gap:8px"><button type="button" id="saveWaBtn" class="btn btn-primary" style="flex:1">حفظ</button><button type="button" id="resetWaBtn" class="btn btn-outline" style="flex:1">استرجاع الافتراضي</button></div>
+      </div>
+
+      <div class="panel">
         <h2>تنبيهات الاستحقاق</h2>
         <p id="notifyState" style="font-size:13px;color:var(--text-secondary);margin-bottom:10px"></p>
         <button type="button" id="notifyBtn" class="btn btn-primary" style="width:100%"></button>
@@ -941,6 +950,8 @@
         </div>
       </div>
     </section>
+
+    <button type="button" id="micFab" title="أمر صوتي">🎤</button>
 
     <!-- شريط التنقل السفلي -->
     <nav class="bottom-nav">
@@ -1502,6 +1513,323 @@
       saveState(); renderCategories(); renderDebts();
     }
 
+    const WA_REMIND = 'مرحباً {الاسم}، نذكركم من {المتجر} بأن المستحق المتبقي هو {المبلغ} بتاريخ استحقاق {الاستحقاق}.';
+    const WA_STATEMENT = 'كشف حساب — {المتجر}\nالعميل: {الاسم}\n{التفاصيل}\nالإجمالي المستحق: {الإجمالي}';
+    const waReminderTpl = () => state.waReminder || WA_REMIND;
+    const waStatementTpl = () => state.waStatement || WA_STATEMENT;
+    const fillTpl = (tpl, map) => tpl.replace(/\{([^}]+)\}/g, (m, k) => map[k.trim()] !== undefined ? map[k.trim()] : m);
+
+    window.openCollectedList = function() {
+      const t = localToday(), out = currentDir === 'out';
+      const rows = []; let sum = 0;
+      state.debts.filter(d => d.dir === currentDir).forEach(d => d.payments.forEach(p => {
+        if (p.kind === 'pay' && p.date === t) { rows.push({ id: d.id, name: d.customer, a: p.amount, by: p.by, note: p.note, cat: d.category }); sum += p.amount; }
+      }));
+      const html = rows.map(r => `<div style="padding:10px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:8px;cursor:pointer" onclick="openStatement('${r.id}')">
+        <div style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>${escapeHtml(r.name)}</span><span style="color:var(--success)">${formatMoney(r.a)}</span></div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${escapeHtml(r.cat)}${r.by ? ' · ' + escapeHtml(r.by) : ''}${r.note ? ' · ' + escapeHtml(r.note) : ''}</div></div>`).join('');
+      openModal(`<div class="modal-head"><h3>${out ? 'المسدّد اليوم' : 'المحصّل اليوم'}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+        ${rows.length ? `<p style="margin-bottom:10px">الإجمالي: <strong style="color:var(--success)">${formatMoney(sum)}</strong> — ${rows.length} عملية</p>${html}` : `<p style="text-align:center;padding:20px">${out ? 'لسه ما سددتش حاجة النهارده' : 'لسه ما اتحصّلش حاجة النهارده'}</p>`}`);
+    };
+
+    /* ===== الأوامر الصوتية ===== */
+    const NW = { واحد:['a',1], واحده:['a',1], اتنين:['a',2], اثنين:['a',2], تنين:['a',2], تلاته:['a',3], ثلاثه:['a',3], تلات:['a',3], ثلاث:['a',3], اربعه:['a',4], اربع:['a',4], خمسه:['a',5], خمس:['a',5], سته:['a',6], ست:['a',6], سبعه:['a',7], سبع:['a',7], تمانيه:['a',8], ثمانيه:['a',8], تمن:['a',8], ثمان:['a',8], تسعه:['a',9], تسع:['a',9], عشره:['a',10], عشر:['a',10], حداشر:['a',11], اتناشر:['a',12], تلتاشر:['a',13], تلاتاشر:['a',13], اربعتاشر:['a',14], خمستاشر:['a',15], ستاشر:['a',16], سبعتاشر:['a',17], تمنتاشر:['a',18], تسعتاشر:['a',19], عشرين:['a',20], ثلاثين:['a',30], تلاتين:['a',30], اربعين:['a',40], خمسين:['a',50], ستين:['a',60], سبعين:['a',70], تمانين:['a',80], ثمانين:['a',80], تسعين:['a',90], ميه:['h'], ميت:['h'], ميتين:['a',200], تلتميه:['a',300], ثلاثميه:['a',300], تلاتميه:['a',300], ربعميه:['a',400], اربعميه:['a',400], خمسميه:['a',500], خمسميت:['a',500], ستميه:['a',600], سبعميه:['a',700], تمنميه:['a',800], ثمنميه:['a',800], تسعميه:['a',900], الف:['t'], الفين:['a',2000], الاف:['k'], مليون:['m'] };
+    const nwOf = t => !t ? null : NW[t] || (t.length > 2 && t[0] === 'و' && NW[t.slice(1)]) || null;
+    const vTok = s => String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و').replace(/مايه/g, 'ميه').toLowerCase();
+    const vNorm = s => String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/(\d)[,٬](\d{3})/g, '$1$2').replace(/[،,.؟?!؛:]/g, ' ').split(/\s+/).filter(Boolean).map(vTok).join(' ');
+    function evalRun(ws) {
+      let total = 0, cur = 0;
+      ws.forEach(w => {
+        if (w[0] === 'a') cur += w[1];
+        else if (w[0] === 'h') cur = (cur || 1) * 100;
+        else if (w[0] === 't' || w[0] === 'k') { total += (cur || 1) * 1000; cur = 0; }
+        else if (w[0] === 'm') { total += (cur || 1) * 1e6; cur = 0; }
+      });
+      return total + cur;
+    }
+    function numSpans(nt) {
+      const sp = []; let i = 0;
+      while (i < nt.length) {
+        const t = nt[i];
+        if (/^\d+(\.\d+)?$/.test(t)) {
+          let v = parseFloat(t), j = i + 1;
+          if (nt[j] === 'الف' || nt[j] === 'الاف') { v *= 1000; j++; } else if (nt[j] === 'مليون') { v *= 1e6; j++; }
+          sp.push({ s: i, e: j, v }); i = j; continue;
+        }
+        if (nwOf(t)) {
+          const run = []; let j = i;
+          while (j < nt.length) {
+            const w = nwOf(nt[j]);
+            if (w) { run.push(w); j++; } else if (nt[j] === 'و' && nwOf(nt[j + 1])) j++; else break;
+          }
+          sp.push({ s: i, e: j, v: evalRun(run) }); i = j; continue;
+        }
+        i++;
+      }
+      return sp;
+    }
+    function pickAmount(nt, sp) {
+      const bad = x => nt[x.s - 1] === 'يوم' || nt[x.s - 1] === 'بعد' || nt[x.s - 1] === 'تاريخ' || /^(ايام|يوم|يومين|اسبوع|اسابيع|شهر|شهور|اشهر)$/.test(nt[x.e] || '');
+      const ok = sp.filter(x => !bad(x) && x.v > 0);
+      if (!ok.length) return 0;
+      const j = ok.find(x => /^(جنيه|جنيها|جنيهات|ج)$/.test(nt[x.e] || ''));
+      return (j || ok[0]).v;
+    }
+    function parseDueVoice(nt, sp) {
+      const now = new Date(), s = ' ' + nt.join(' ') + ' ';
+      const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const add = n => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+      if (/ (اخر|نهايه) الشهر /.test(s)) return iso(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      if (/ بعد بكر[هة]? /.test(s) || / بعد بكرا /.test(s)) return add(2);
+      if (/ (بكره|بكرا|غدا) /.test(s)) return add(1);
+      if (/ (الاسبوع الجاي|الاسبوع القادم|اسبوع جاي) /.test(s)) return add(7);
+      if (/ (الشهر الجاي|الشهر القادم|شهر جاي) /.test(s)) return add(30);
+      for (const x of sp) {
+        if (nt[x.s - 1] === 'بعد') {
+          const u = nt[x.e] || '';
+          if (/^(يوم|ايام)$/.test(u)) return add(x.v);
+          if (/^(اسبوع|اسابيع)$/.test(u)) return add(7 * x.v);
+          if (/^(شهر|شهور|اشهر)$/.test(u)) return add(30 * x.v);
+        }
+      }
+      for (let i = 0; i < nt.length - 1; i++) {
+        if (nt[i] === 'بعد') { const u = nt[i + 1]; if (u === 'اسبوع') return add(7); if (u === 'اسبوعين') return add(14); if (u === 'شهر') return add(30); if (u === 'شهرين') return add(60); if (u === 'يومين') return add(2); }
+      }
+      for (const x of sp) {
+        if (nt[x.s - 1] === 'يوم' && x.v >= 1 && x.v <= 31 && !/^(ايام|يوم)$/.test(nt[x.e] || '')) {
+          let d = new Date(now.getFullYear(), now.getMonth(), x.v);
+          if (d < new Date(now.getFullYear(), now.getMonth(), now.getDate())) d = new Date(now.getFullYear(), now.getMonth() + 1, x.v);
+          return iso(d);
+        }
+      }
+      return '';
+    }
+    function matchCustomers(nt) {
+      const hay = ' ' + nt.join(' ') + ' ', res = [];
+      state.customers.forEach(c => {
+        const n = vNorm(c.name);
+        if (!n) return;
+        let sc = 0;
+        if (hay.includes(' ' + n + ' ')) sc = n.length + 10;
+        else { const f = n.split(' ')[0]; if (f.length >= 3 && (nt.includes(f) || nt.includes('ل' + f) || nt.includes('ب' + f) || nt.includes('وال' + f))) sc = f.length; }
+        if (sc) res.push({ c, sc });
+      });
+      return res.sort((a, b) => b.sc - a.sc);
+    }
+    const VSTOP = new Set(['جنيه', 'جنيها', 'ج', 'اجل', 'دين', 'ديون', 'لحد', 'في', 'بتاريخ', 'بعد', 'يوم', 'بكره', 'بكرا', 'قسم', 'مبلغ', 'بمبلغ', 'عشان', 'بسبب', 'من', 'ب', 'عليه', 'ليا', 'عليا']);
+    function takeName(rt, nt, from) {
+      const out = [];
+      for (let i = from; i < rt.length && out.length < 3; i++) {
+        if (VSTOP.has(nt[i]) || nwOf(nt[i]) || /^\d/.test(nt[i])) break;
+        out.push(rt[i]);
+      }
+      return out.join(' ');
+    }
+    function parseVoice(raw) {
+      const rt = String(raw || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/(\d)[,٬](\d{3})/g, '$1$2').replace(/[،,.؟?!؛:]/g, ' ').split(/\s+/).filter(Boolean);
+      const nt = rt.map(vTok), s = ' ' + nt.join(' ') + ' ';
+      const sp = numSpans(nt), amount = pickAmount(nt, sp);
+      const isQ = t => /^(كام|كم|ايه|اي|مين|هل|فين|تفاصيل|رصيد|ملخص|اجمالي|مجموع|معامله|معاملات|حساب)$/.test(t);
+      const isPay = t => /^(سدد|سددت|دفع|دفعت|حول|حولت|حصلت|استلمت|قبضت|جاب|جابلي|دفعلي)$/.test(t);
+      const isAdd = t => /^(سجل|اسجل|سجلي|ضيف|اضف|اضيف|ضيفلي|دين|ديون|اجل|عليه|عليها|اخد|خد|خدت)$/.test(t);
+      const q = nt.some(isQ), payV = nt.find(isPay), addK = nt.some(isAdd);
+      const first = nt.some(t => /^(سددت|دفعت|حولت)$/.test(t));
+      const dirOut = first || nt.includes('عليا') || nt.includes('مورد') || nt.includes('للمورد') || s.includes(' لازم ادفع ');
+      const intent = amount && payV && !q ? 'pay' : (addK && !q ? 'add' : 'query');
+      const cands = matchCustomers(nt);
+      let name = '';
+      if (!cands.length) {
+        if (dirOut) {
+          const k = nt.findIndex(t => /^(مورد|للمورد|شركه|لشركه|محل|لمحل|معرض|لمعرض)$/.test(t));
+          if (k >= 0) name = (/^(شركه|لشركه|محل|لمحل|معرض|لمعرض)$/.test(nt[k]) ? rt[k].replace(/^ل/, '') + ' ' : '') + takeName(rt, nt, k + 1);
+        } else {
+          const k = nt.indexOf('علي');
+          if (k >= 0) name = takeName(rt, nt, k + 1);
+          if (!name && payV) { const pi = nt.findIndex(isPay); name = rt.slice(Math.max(0, pi - 2), pi).filter(w => !/^(العميل|الزبون)$/.test(w)).join(' '); }
+        }
+      }
+      let category = 'أخرى';
+      state.categories.filter(c => c !== 'الكل').forEach(c => { const n = vNorm(c); if (n && s.includes(' ' + n + ' ') && category === 'أخرى') category = c; });
+      return { raw, nt, rt, s, amount, intent, dir: dirOut ? 'out' : 'in', cands, name: name.trim(), category, due: parseDueVoice(nt, sp) };
+    }
+    const sayMoney = v => (Number.isInteger(v) ? v : v.toFixed(2)) + ' جنيه';
+    function speak(text) {
+      try {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ar-EG';
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    async function listenOnce() {
+      const SR = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+      if (SR) {
+        try {
+          const p = await SR.requestPermissions();
+          if (p && p.speechRecognition && p.speechRecognition !== 'granted') { showToast('لازم تسمح بالميكروفون من إعدادات الموبايل'); return null; }
+          const r = await SR.start({ language: 'ar-EG', maxResults: 3, prompt: 'اتكلم دلوقتي', partialResults: false, popup: true });
+          return (r && r.matches && r.matches[0]) || null;
+        } catch (e) { return null; }
+      }
+      const W = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (W) {
+        return new Promise(res => {
+          const r = new W(); r.lang = 'ar-EG';
+          r.onresult = e => res(e.results[0][0].transcript);
+          r.onerror = () => res(null); r.onend = () => res(null);
+          try { r.start(); } catch (e) { res(null); }
+        });
+      }
+      showToast('الصوت غير متاح هنا، اكتب الأمر');
+      return null;
+    }
+    window.stopVoice = function() { try { const SR = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition; if (SR && SR.stop) SR.stop(); } catch (e) {} };
+    window.openVoice = function() {
+      openModal(`<div class="modal-head"><h3>🎤 أمر صوتي</h3><button type="button" class="icon-btn" onclick="stopVoice();closeModal()">✕</button></div>
+        <p id="voiceStatus" style="text-align:center;margin:8px 0;color:var(--text-secondary)">اضغط الميكروفون وقول الأمر</p>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:16px" onclick="voiceListen()">🎤 ابدأ الكلام</button>
+        <div class="form-group" style="margin-top:12px"><label>أو اكتب الأمر</label><input id="voiceText" class="input" placeholder="مثال: سجل على أحمد 500 آجل صيانة" /></div>
+        <button type="button" class="btn btn-outline" style="width:100%;padding:10px" onclick="voiceRun(document.getElementById('voiceText').value)">نفّذ</button>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.9">أمثلة:<br>• سجل على أحمد خمسمية جنيه آجل صيانة لحد آخر الشهر<br>• أحمد سدد 200<br>• سددت لمورد الشاشات 1000<br>• كام على أحمد؟ / مين المتأخرين؟ / كام اتحصل النهارده؟ / إجمالي الديون</div>`);
+      voiceListen();
+    };
+    window.voiceListen = async function() {
+      const st = document.getElementById('voiceStatus');
+      if (st) st.textContent = 'بسمعك... 🎧';
+      const t = await listenOnce();
+      const st2 = document.getElementById('voiceStatus');
+      if (!t) { if (st2) st2.textContent = 'ما سمعتش حاجة، جرّب تاني أو اكتب الأمر'; return; }
+      const inp = document.getElementById('voiceText');
+      if (inp) inp.value = t;
+      voiceRun(t);
+    };
+    window.voiceChosen = function(i) { const v = window.__vc; if (v) v.action(v.cands[i]); };
+    function voiceChoose(list, action) {
+      const cands = list.slice(0, 5).map(x => x.c);
+      window.__vc = { cands, action };
+      openModal(`<div class="modal-head"><h3>تقصد مين؟</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>${cands.map((c, i) => `<button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;padding:11px" onclick="voiceChosen(${i})">${escapeHtml(c.name)}</button>`).join('')}`);
+    }
+    function setDirUi(d) { currentDir = d; updateDirUi(); renderDebts(); }
+    window.voiceRun = function(text) {
+      text = String(text || '').trim();
+      if (!text) { showToast('اكتب أو قول الأمر'); return; }
+      const p = parseVoice(text);
+      const withCust = fn => {
+        if (!p.cands.length) return fn(null);
+        const ties = p.cands.filter(x => x.sc === p.cands[0].sc);
+        if (ties.length > 1) voiceChoose(ties, c => fn(c)); else fn(p.cands[0].c);
+      };
+      if (p.intent === 'add') {
+        withCust(c => {
+          document.querySelector('[data-tab="tabAdd"]').click();
+          document.getElementById('debtDir').value = p.dir;
+          document.getElementById('debtCustomer').value = c ? c.name : p.name;
+          if (c && c.phone) document.getElementById('debtPhone').value = c.phone;
+          if (p.amount) document.getElementById('debtAmount').value = p.amount;
+          const cs = document.getElementById('debtCategory');
+          if (Array.from(cs.options).some(o => o.value === p.category)) cs.value = p.category;
+          if (p.due) document.getElementById('debtDueDate').value = p.due;
+          document.getElementById('debtNotes').value = p.raw;
+          closeModal();
+          showToast(p.amount ? 'راجع البيانات واضغط حفظ' : 'ما سمعتش المبلغ، اكتبه واضغط حفظ');
+        });
+      } else if (p.intent === 'pay') {
+        withCust(c => {
+          if (!c) { showToast('ما لقيتش عميل بالاسم ده'); return; }
+          voicePayConfirm(c, p.dir, p.amount);
+        });
+      } else {
+        withCust(c => voiceQuery(p, c));
+      }
+    };
+    function openList(dir) { return dir; }
+    function voicePayConfirm(c, dir, amt) {
+      const total = state.debts.filter(d => d.customerId === c.id && d.dir === dir && Number(d.remaining) > 0).reduce((s, d) => s + Number(d.remaining), 0);
+      if (!total) { showToast(`مفيش دين مفتوح ${dir === 'out' ? 'عليك لـ' : 'على'} ${c.name}`); return; }
+      const a = Math.min(amt, total);
+      openModal(`<div class="modal-head"><h3>${dir === 'out' ? 'تأكيد السداد' : 'تأكيد التحصيل'}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+        <p style="margin-bottom:10px">${dir === 'out' ? 'سداد لـ' : 'تحصيل من'} <strong>${escapeHtml(c.name)}</strong> — إجمالي المتبقي ${formatMoney(total)}</p>
+        ${amt > total ? '<p style="color:var(--danger);font-size:12px;margin-bottom:8px">المبلغ المنطوق أكبر من المتبقي، اتعدّل للمتبقي</p>' : ''}
+        <div class="form-group"><label>المبلغ</label><input id="vpAmt" type="number" step="0.01" class="input" value="${a}" /></div>
+        <button type="button" class="btn btn-primary" style="width:100%;padding:11px" onclick="applyVoicePay('${c.id}','${dir}')">تأكيد</button>`);
+    }
+    window.applyVoicePay = function(cid, dir) {
+      const c = state.customers.find(x => x.id === cid);
+      const list = state.debts.filter(d => d.customerId === cid && d.dir === dir && Number(d.remaining) > 0).sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      const total = list.reduce((s, d) => s + Number(d.remaining), 0);
+      const amt = parseFloat(document.getElementById('vpAmt').value);
+      if (!c || !(amt > 0) || amt > total + 0.001) { showToast('أدخل مبلغاً صحيحاً لا يزيد عن المتبقي'); return; }
+      let left = amt;
+      list.forEach(x => {
+        if (left <= 0) return;
+        const p = Number(Math.min(left, x.remaining).toFixed(2));
+        x.remaining = Number((x.remaining - p).toFixed(2));
+        x.updatedAt = localToday();
+        x.payments.push({ date: localToday(), amount: p, kind: 'pay', note: 'بالصوت', by: state.lastStaff || '' });
+        left = Number((left - p).toFixed(2));
+      });
+      addLog(`${dir === 'out' ? 'سداد' : 'تحصيل'} ${formatMoney(amt)} ${dir === 'out' ? 'لـ' : 'من'} ${c.name}`);
+      saveState(); closeModal(); setDirUi(dir);
+      showToast('تم التسجيل');
+    };
+    function voiceQuery(p, c) {
+      const s = p.s, sum = a => a.reduce((t, d) => t + Number(d.remaining || 0), 0);
+      const dir = p.nt.includes('عليا') || p.nt.includes('مورد') ? 'out' : (p.nt.includes('ليا') ? 'in' : currentDir);
+      if (c) {
+        const mine = state.debts.filter(d => d.customerId === c.id);
+        const inD = mine.filter(d => d.dir === 'in' && d.remaining > 0), outD = mine.filter(d => d.dir === 'out' && d.remaining > 0);
+        let say = '';
+        if (!inD.length && !outD.length) say = `مفيش ديون مفتوحة على ${c.name}`;
+        else {
+          if (inD.length) {
+            say += `${c.name} عليه ${sayMoney(sum(inD))} في ${inD.length > 1 ? inD.length + ' ديون' : 'دين'}. `;
+            const nx = inD.filter(d => d.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+            if (nx) say += `أقرب استحقاق ${nx.dueDate}. `;
+          }
+          if (outD.length) say += `وانت عليك له ${sayMoney(sum(outD))}. `;
+        }
+        const pays = []; mine.forEach(d => d.payments.forEach(x => { if (x.kind === 'pay') pays.push(x); }));
+        pays.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+        if (pays[0]) say += `آخر دفعة ${sayMoney(pays[0].amount)} بتاريخ ${pays[0].date}.`;
+        const rows = inD.concat(outD).map(d => `<div style="padding:8px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:6px;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${d.dir === 'out' ? '⬅️ عليك — ' : ''}${escapeHtml(d.category)}${d.notes ? ' · ' + escapeHtml(d.notes) : ''}</span><strong>${formatMoney(d.remaining)}</strong></div><div style="font-size:11px;color:var(--text-secondary)">استحقاق ${d.dueDate || '-'}</div></div>`).join('');
+        window.__say = say;
+        const first = inD.concat(outD)[0] || mine[0];
+        openModal(`<div class="modal-head"><h3>${escapeHtml(c.name)}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+          <p style="margin-bottom:10px;line-height:1.8">${escapeHtml(say)}</p>${rows}
+          <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="speak(window.__say)">🔊 اسمعها</button>${first ? `<button type="button" class="btn btn-primary" style="flex:1" onclick="openStatement('${first.id}')">كشف الحساب</button>` : ''}</div>`);
+        speak(say);
+        return;
+      }
+      if (/ متاخر/.test(s)) {
+        const today = localToday(), g = {};
+        state.debts.filter(d => d.dir === dir && Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).forEach(d => { g[d.customerId] = g[d.customerId] || { n: d.customer, t: 0 }; g[d.customerId].t += Number(d.remaining); });
+        const l = Object.values(g).sort((a, b) => b.t - a.t);
+        speak(l.length ? `${dir === 'out' ? 'عليك مستحقات متأخرة لـ' : 'عندك'} ${l.length} ${dir === 'out' ? 'جهات' : 'متأخرين'}: ` + l.slice(0, 3).map(x => `${x.n} ${sayMoney(x.t)}`).join('، ') : 'مفيش حد متأخر');
+        setDirUi(dir); openOverdueList();
+        return;
+      }
+      if (/ (النهارده|النهاردا|اليوم|اتحصل|المحصل|المسدد) /.test(s)) {
+        const t = localToday();
+        let tot = 0, n = 0;
+        state.debts.filter(d => d.dir === dir).forEach(d => d.payments.forEach(x => { if (x.kind === 'pay' && x.date === t) { tot += x.amount; n++; } }));
+        speak(n ? `${dir === 'out' ? 'اتسدد' : 'اتحصل'} النهارده ${sayMoney(tot)} في ${n} ${n > 1 ? 'عمليات' : 'عملية'}` : 'لسه مفيش حاجة النهارده');
+        setDirUi(dir); openCollectedList();
+        return;
+      }
+      if (/ (اجمالي|مجموع|ملخص|الصافي|كل الديون|عليا|ليا) /.test(s) || p.nt.some(t => /^(كام|كم)$/.test(t))) {
+        const i = sum(state.debts.filter(d => d.dir === 'in')), o = sum(state.debts.filter(d => d.dir === 'out'));
+        const say = `ليك ${sayMoney(i)}، وعليك ${sayMoney(o)}، والصافي ${sayMoney(i - o)}`;
+        window.__say = say;
+        openModal(`<div class="modal-head"><h3>ملخص الديون</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+          <p style="line-height:2">ليك: <strong style="color:var(--success)">${formatMoney(i)}</strong><br>عليك: <strong style="color:var(--danger)">${formatMoney(o)}</strong><br>الصافي: <strong>${formatMoney(i - o)}</strong></p>
+          <button type="button" class="btn btn-outline" style="width:100%;margin-top:8px" onclick="speak(window.__say)">🔊 اسمعها</button>`);
+        speak(say);
+        return;
+      }
+      showToast('ما فهمتش الأمر، جرّب واحد من الأمثلة');
+    }
+
     function debtSorter(a, b) {
       if (state.manualSort) {
         const o = state.order || [];
@@ -1871,15 +2199,14 @@
     window.sendStatement = function(id) {
       const c = customerDebts(id);
       if (!c) return;
-      let t = `كشف حساب — ${state.branding.name}\nالعميل: ${c.base.customer}\n`;
-      let total = 0;
+      let det = '', total = 0;
       c.list.forEach(x => {
         if (Number(x.remaining) > 0) {
           total += Number(x.remaining);
-          t += `• ${x.category}${x.notes ? ' (' + x.notes + ')' : ''}: ${formatMoney(x.remaining)} — استحقاق ${x.dueDate || '-'}\n`;
+          det += `• ${x.category}${x.notes ? ' (' + x.notes + ')' : ''}: ${formatMoney(x.remaining)} — استحقاق ${x.dueDate || '-'}\n`;
         }
       });
-      t += `الإجمالي المستحق: ${formatMoney(total)}`;
+      const t = fillTpl(waStatementTpl(), { 'الاسم': c.base.customer, 'التفاصيل': det.trim(), 'الإجمالي': formatMoney(total), 'المتجر': state.branding.name });
       c.list.forEach(x => { if (Number(x.remaining) > 0) x.lastReminder = localToday(); });
       saveState(); renderDebts();
       openExternal(`https://wa.me/${waPhone(c.base.phone)}?text=${encodeURIComponent(t)}`);
@@ -1889,9 +2216,7 @@
       const debt = state.debts.find(item => item.id === id);
       if (!debt) return;
       const cleanPhone = waPhone(debt.phone);
-      const message = encodeURIComponent(
-        `مرحباً ${debt.customer}، نذكركم من ${state.branding.name} بأن المستحق المتبقي هو ${formatMoney(debt.remaining)} بتاريخ استحقاق ${debt.dueDate || 'محدد'}.`
-      );
+      const message = encodeURIComponent(fillTpl(waReminderTpl(), { 'الاسم': debt.customer, 'المبلغ': formatMoney(debt.remaining), 'الاستحقاق': debt.dueDate || 'محدد', 'القسم': debt.category, 'الملاحظات': debt.notes || '', 'المتجر': state.branding.name }));
       const url = cleanPhone
         ? `https://wa.me/${cleanPhone}?text=${message}`
         : `https://wa.me/?text=${message}`;
@@ -2034,6 +2359,8 @@
       document.getElementById('setStoreName').value = state.branding.name;
       document.getElementById('setStoreSub').value = state.branding.subtitle;
       document.getElementById('setWelcome').value = state.branding.welcome || '';
+      document.getElementById('setWaRemind').value = waReminderTpl();
+      document.getElementById('setWaStatement').value = waStatementTpl();
       document.getElementById('setUsername').value = state.security.username;
       document.getElementById('setLoginPass').value = '';
       updateNotifyUi();
@@ -2230,6 +2557,41 @@
     });
     document.querySelectorAll('.swatch-btn[data-skin]').forEach(b => b.addEventListener('click', () => { state.appearance.skin = b.dataset.skin; saveState(); applyAppearanceAndBranding(); }));
     document.querySelectorAll('.swatch-btn[data-shape]').forEach(b => b.addEventListener('click', () => { state.appearance.shape = b.dataset.shape; saveState(); applyAppearanceAndBranding(); }));
+
+    document.getElementById('micFab').addEventListener('click', openVoice);
+    document.getElementById('collectedBox').addEventListener('click', openCollectedList);
+    document.getElementById('saveWaBtn').addEventListener('click', () => {
+      state.waReminder = document.getElementById('setWaRemind').value.trim() || undefined;
+      state.waStatement = document.getElementById('setWaStatement').value.trim() || undefined;
+      saveState(); populateSettingsFields();
+      showToast('تم حفظ رسائل الواتساب');
+    });
+    document.getElementById('resetWaBtn').addEventListener('click', () => {
+      delete state.waReminder; delete state.waStatement;
+      saveState(); populateSettingsFields();
+      showToast('رجعت الرسائل الافتراضية');
+    });
+    (function() {
+      const tabs = ['tabHome', 'tabLedger', 'tabAdd', 'tabBackup', 'tabSettings'];
+      let sx = 0, sy = 0, t0 = 0, ok = false;
+      document.addEventListener('touchstart', e => {
+        ok = e.touches.length === 1 && !document.querySelector('.dragging') &&
+          document.getElementById('modalBackdrop').classList.contains('hidden') &&
+          !document.getElementById('mainApp').classList.contains('hidden') &&
+          !e.target.closest('input, select, textarea, .chips-row, details, .theme-swatches, #micFab');
+        if (ok) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); }
+      }, { passive: true });
+      document.addEventListener('touchend', e => {
+        if (!ok) return;
+        ok = false;
+        const c = e.changedTouches[0], dx = c.clientX - sx, dy = c.clientY - sy;
+        if (Math.abs(dx) < 80 || Math.abs(dy) > 60 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 700) return;
+        const cur = tabs.findIndex(id => !document.getElementById(id).classList.contains('hidden'));
+        const nx = cur + (dx > 0 ? 1 : -1);
+        if (nx < 0 || nx >= tabs.length) return;
+        document.querySelector('[data-tab="' + tabs[nx] + '"]').click();
+      }, { passive: true });
+    })();
 
     // تهيئة أولية
     applyAppearanceAndBranding();
