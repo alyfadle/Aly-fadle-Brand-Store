@@ -690,6 +690,23 @@
     html[data-shape="soft"] .btn, html[data-shape="soft"] .chip { border-radius: 999px; }
     html[data-shape="soft"] .input, html[data-shape="soft"] select, html[data-shape="soft"] textarea { border-radius: 18px; }
     #micFab { position: fixed; bottom: 88px; left: 14px; width: 54px; height: 54px; border-radius: 50%; border: none; background: var(--accent); color: #111; font-size: 24px; box-shadow: var(--shadow); z-index: 30; }
+    .vbars { display: flex; gap: 5px; justify-content: center; align-items: flex-end; height: 46px; margin: 8px 0; }
+    .vbars span { width: 6px; height: 10px; border-radius: 4px; background: var(--accent); animation: vb 1s ease-in-out infinite; }
+    .vbars span:nth-child(2n) { animation-delay: .18s; } .vbars span:nth-child(3n) { animation-delay: .36s; } .vbars span:nth-child(5n) { animation-delay: .5s; }
+    .vbars.off span { animation: none; height: 8px; opacity: .35; }
+    @keyframes vb { 0%, 100% { height: 8px; } 50% { height: 42px; } }
+    @keyframes tabInL { from { opacity: 0; transform: translateX(-38px); } to { opacity: 1; transform: none; } }
+    @keyframes tabInR { from { opacity: 0; transform: translateX(38px); } to { opacity: 1; transform: none; } }
+    .tab-in-l { animation: tabInL .28s cubic-bezier(.22,.9,.3,1) both; }
+    .tab-in-r { animation: tabInR .28s cubic-bezier(.22,.9,.3,1) both; }
+    .welcome-anim { font-weight: 700; font-size: 15px; background: linear-gradient(90deg, var(--text-secondary), var(--accent), #ffffff, var(--accent), var(--text-secondary)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: wIn 1.1s ease both, shimmer 4s linear infinite, floaty 3.2s ease-in-out 1.1s infinite; }
+    @keyframes shimmer { to { background-position: 300% 0; } }
+    @keyframes wIn { from { opacity: 0; letter-spacing: .4em; } to { opacity: 1; letter-spacing: normal; } }
+    @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    html[data-skin="aurora"] .bottom-nav { background: rgba(5,8,22,.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid rgba(255,255,255,.15); }
+    html[data-skin="sunset"] .bottom-nav { background: rgba(22,8,30,.94); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-top: 1px solid rgba(255,255,255,.15); }
+    html[data-skin="aurora"] .nav-item, html[data-skin="sunset"] .nav-item { color: #e2e8f0; }
+    html[data-skin="aurora"] .nav-item.active, html[data-skin="sunset"] .nav-item.active { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -927,6 +944,36 @@
       </div>
 
       <div class="panel">
+        <h2>الميكروفون والمساعد الصوتي</h2>
+        <div class="form-group"><label>مكان الميكروفون</label><select id="setMicPos" class="input"><option value="bl">أسفل يسار</option><option value="br">أسفل يمين</option><option value="bc">أسفل المنتصف</option><option value="ml">منتصف يسار</option><option value="mr">منتصف يمين</option><option value="hidden">مخفي</option></select></div>
+        <div class="form-group"><label>الحجم</label><select id="setMicSize" class="input"><option value="s">صغير</option><option value="m">متوسط</option><option value="l">كبير</option></select></div>
+        <div class="form-group"><label>الشكل</label><select id="setMicShape" class="input"><option value="circle">دائرة</option><option value="round">مربع مدوّر</option><option value="pill">كبسولة (🎤 اسأل)</option></select></div>
+        <div class="form-group"><label>اللون</label><select id="setMicColor" class="input"><option value="accent">لون التمييز</option><option value="green">أخضر</option><option value="blue">أزرق</option><option value="red">أحمر</option><option value="dark">داكن</option></select></div>
+        <div class="form-group"><label>مدة الصمت قبل تنفيذ الأمر</label><select id="setVoiceSilence" class="input"><option value="2">2 ثانية</option><option value="3">3 ثواني</option><option value="5">5 ثواني</option><option value="8">8 ثواني</option><option value="0">يدوي (أضغط تنفيذ)</option></select></div>
+        <div class="form-group"><label>الرد بالصوت</label><select id="setVoiceReply" class="input"><option value="1">شغال</option><option value="0">متوقف</option></select></div>
+        <div class="form-group"><label>المساعد الذكي بالذكاء الاصطناعي (اختياري)</label><select id="setAiMode" class="input"><option value="off">متوقف (أوامر وأسئلة جاهزة بدون إنترنت)</option><option value="fallback">للأسئلة اللي ما فهمهاش البرنامج بس</option><option value="all">لكل الأسئلة</option></select></div>
+        <div class="form-group"><label>مفتاح Anthropic API الخاص بك</label><input type="password" id="setAiKey" class="input" placeholder="sk-ant-..." /></div>
+        <div class="form-group"><label>اسم الموديل</label><input type="text" id="setAiModel" class="input" /></div>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">تنبيه: لما يتفعّل المساعد الذكي، السؤال وملخص بيانات الدفتر (أسماء وأرصدة) بيتبعتوا لـ Anthropic عن طريق مفتاحك، وبتتحاسب على الاستخدام. المفتاح بيتخزن على موبايلك بس ومش بيتصدّر مع النسخة الاحتياطية.</p>
+        <div style="display:flex;gap:8px"><button type="button" id="saveVoiceBtn" class="btn btn-primary" style="flex:1">حفظ</button><button type="button" id="testVoiceBtn" class="btn btn-outline" style="flex:1">🔊 اختبار الصوت</button></div>
+      </div>
+
+      <div class="panel">
+        <h2>تقرير المتأخرين على واتساب</h2>
+        <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">بيفتح واتساب برسالة جاهزة على الرقم اللي تحدده، وإنت تضغط إرسال. واتساب ما بيسمحش بإرسال تلقائي من غير ضغطتك.</p>
+        <div class="form-group"><label>رقم الاستلام</label><input type="tel" id="setRepPhone" class="input" /></div>
+        <div class="form-group"><label>المطلوب إرساله</label><select id="setRepDir" class="input"><option value="in">متأخرات العملاء (ليا)</option><option value="out">مستحقات عليّا للموردين</option><option value="both">الاتنين</option></select></div>
+        <div class="form-group"><label>أقل عدد أيام تأخير (0 = يشمل المستحق النهارده)</label><input type="number" min="0" id="setRepMin" class="input" /></div>
+        <div class="form-group"><label>أقصى عدد أسماء في الرسالة</label><input type="number" min="1" max="60" id="setRepMax" class="input" /></div>
+        <div class="form-group"><label>إظهار أرقام التليفونات</label><select id="setRepPhones" class="input"><option value="0">لأ</option><option value="1">أيوه</option></select></div>
+        <div class="form-group"><label>نص الرسالة (المتغيرات: {المتجر} {التاريخ} {العدد} {الإجمالي} {القائمة})</label><textarea id="setRepTpl" class="input" rows="6"></textarea></div>
+        <div class="form-group"><label>تذكير يومي لإرسال التقرير</label><select id="setRepDaily" class="input"><option value="0">متوقف</option><option value="1">شغال</option></select></div>
+        <div class="form-group"><label>وقت التذكير</label><input type="time" id="setRepTime" class="input" /></div>
+        <div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" id="saveRepBtn" class="btn btn-primary" style="flex:1">حفظ</button><button type="button" id="resetRepBtn" class="btn btn-outline" style="flex:1">الافتراضي</button></div>
+        <button type="button" id="sendRepBtn" class="btn btn-whatsapp" style="width:100%;padding:11px">📤 أرسل التقرير الآن</button>
+      </div>
+
+      <div class="panel">
         <h2>رسائل الواتساب للمديونين</h2>
         <p style="font-size:12px;color:var(--text-secondary);margin-bottom:10px">اكتب الرسالة زي ما تحب. المتغيرات بتتبدل تلقائي: {الاسم} {المبلغ} {الاستحقاق} {القسم} {الملاحظات} {المتجر}</p>
         <div class="form-group"><label>رسالة تذكير دين واحد</label><textarea id="setWaRemind" class="input" rows="4"></textarea></div>
@@ -1161,6 +1208,8 @@
       document.documentElement.setAttribute('data-shape', state.appearance.shape || 'round');
       document.body.classList.toggle('hide-amounts', !!state.hideAmounts);
       document.getElementById('eyeBtn').textContent = state.hideAmounts ? '🙈' : '👁️';
+      applyMic(); renderDevFooter();
+      document.getElementById('authStoreSub').classList.add('welcome-anim');
       document.getElementById('themeToggleBtn').textContent = state.appearance.theme === 'dark' ? '☀️' : '🌙';
 
       document.getElementById('authStoreName').textContent = state.branding.name;
@@ -1604,14 +1653,40 @@
       }
       return '';
     }
+    function lev(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      let p = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const c = [i];
+        for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        p = c;
+      }
+      return p[n];
+    }
     function matchCustomers(nt) {
       const hay = ' ' + nt.join(' ') + ' ', res = [];
+      const strip = t => t.replace(/^(وال|بال|لل|ال|ل|ب|و)(?=.{3})/, '');
       state.customers.forEach(c => {
         const n = vNorm(c.name);
         if (!n) return;
         let sc = 0;
         if (hay.includes(' ' + n + ' ')) sc = n.length + 10;
-        else { const f = n.split(' ')[0]; if (f.length >= 3 && (nt.includes(f) || nt.includes('ل' + f) || nt.includes('ب' + f) || nt.includes('وال' + f))) sc = f.length; }
+        else {
+          const parts = n.split(' '), f = parts[0];
+          if (f.length >= 3 && !(f === 'علي' && nt.filter(x => x === 'علي').length < 2)) {
+            let best = 0;
+            nt.forEach(t => {
+              if (t.length < 3) return;
+              [t, strip(t)].forEach(x => {
+                if (x === f) best = Math.max(best, f.length + 2);
+                else { const d = lev(x, f), lim = f.length > 6 ? 2 : (f.length > 3 ? 1 : 0); if (d <= lim) best = Math.max(best, f.length - d); }
+              });
+            });
+            sc = best;
+            if (sc && parts[1] && nt.some(t => t === parts[1] || lev(t, parts[1]) <= 1)) sc += 3;
+          }
+        }
         if (sc) res.push({ c, sc });
       });
       return res.sort((a, b) => b.sc - a.sc);
@@ -1653,57 +1728,6 @@
       return { raw, nt, rt, s, amount, intent, dir: dirOut ? 'out' : 'in', cands, name: name.trim(), category, due: parseDueVoice(nt, sp) };
     }
     const sayMoney = v => (Number.isInteger(v) ? v : v.toFixed(2)) + ' جنيه';
-    function speak(text) {
-      try {
-        if (!window.speechSynthesis) return;
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ar-EG';
-        speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-    async function listenOnce() {
-      const SR = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
-      if (SR) {
-        try {
-          const p = await SR.requestPermissions();
-          if (p && p.speechRecognition && p.speechRecognition !== 'granted') { showToast('لازم تسمح بالميكروفون من إعدادات الموبايل'); return null; }
-          const r = await SR.start({ language: 'ar-EG', maxResults: 3, prompt: 'اتكلم دلوقتي', partialResults: false, popup: true });
-          return (r && r.matches && r.matches[0]) || null;
-        } catch (e) { return null; }
-      }
-      const W = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (W) {
-        return new Promise(res => {
-          const r = new W(); r.lang = 'ar-EG';
-          r.onresult = e => res(e.results[0][0].transcript);
-          r.onerror = () => res(null); r.onend = () => res(null);
-          try { r.start(); } catch (e) { res(null); }
-        });
-      }
-      showToast('الصوت غير متاح هنا، اكتب الأمر');
-      return null;
-    }
-    window.stopVoice = function() { try { const SR = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition; if (SR && SR.stop) SR.stop(); } catch (e) {} };
-    window.openVoice = function() {
-      openModal(`<div class="modal-head"><h3>🎤 أمر صوتي</h3><button type="button" class="icon-btn" onclick="stopVoice();closeModal()">✕</button></div>
-        <p id="voiceStatus" style="text-align:center;margin:8px 0;color:var(--text-secondary)">اضغط الميكروفون وقول الأمر</p>
-        <button type="button" class="btn btn-primary" style="width:100%;padding:14px;font-size:16px" onclick="voiceListen()">🎤 ابدأ الكلام</button>
-        <div class="form-group" style="margin-top:12px"><label>أو اكتب الأمر</label><input id="voiceText" class="input" placeholder="مثال: سجل على أحمد 500 آجل صيانة" /></div>
-        <button type="button" class="btn btn-outline" style="width:100%;padding:10px" onclick="voiceRun(document.getElementById('voiceText').value)">نفّذ</button>
-        <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.9">أمثلة:<br>• سجل على أحمد خمسمية جنيه آجل صيانة لحد آخر الشهر<br>• أحمد سدد 200<br>• سددت لمورد الشاشات 1000<br>• كام على أحمد؟ / مين المتأخرين؟ / كام اتحصل النهارده؟ / إجمالي الديون</div>`);
-      voiceListen();
-    };
-    window.voiceListen = async function() {
-      const st = document.getElementById('voiceStatus');
-      if (st) st.textContent = 'بسمعك... 🎧';
-      const t = await listenOnce();
-      const st2 = document.getElementById('voiceStatus');
-      if (!t) { if (st2) st2.textContent = 'ما سمعتش حاجة، جرّب تاني أو اكتب الأمر'; return; }
-      const inp = document.getElementById('voiceText');
-      if (inp) inp.value = t;
-      voiceRun(t);
-    };
     window.voiceChosen = function(i) { const v = window.__vc; if (v) v.action(v.cands[i]); };
     function voiceChoose(list, action) {
       const cands = list.slice(0, 5).map(x => x.c);
@@ -1712,6 +1736,7 @@
     }
     function setDirUi(d) { currentDir = d; updateDirUi(); renderDebts(); }
     window.voiceRun = function(text) {
+      voiceStop(true);
       text = String(text || '').trim();
       if (!text) { showToast('اكتب أو قول الأمر'); return; }
       const p = parseVoice(text);
@@ -1773,61 +1798,362 @@
       saveState(); closeModal(); setDirUi(dir);
       showToast('تم التسجيل');
     };
-    function voiceQuery(p, c) {
-      const s = p.s, sum = a => a.reduce((t, d) => t + Number(d.remaining || 0), 0);
+    const aiCfg = () => ({ mode: 'off', key: '', model: 'claude-haiku-5-5', ...(state.ai || {}) });
+    const voiceCfg = () => ({ silence: 3, reply: true, ...(state.voice || {}) });
+    const micCfg = () => ({ pos: 'bl', size: 'm', shape: 'circle', color: 'accent', ...(state.mic || {}) });
+    function aggregate(dir) {
+      const m = {};
+      state.debts.filter(d => d.dir === dir && Number(d.remaining) > 0).forEach(d => {
+        const x = m[d.customerId] = m[d.customerId] || { id: d.id, cid: d.customerId, name: d.customer, total: 0, n: 0, due: '', list: [] };
+        x.total += Number(d.remaining); x.n++; x.list.push(d);
+        if (d.dueDate && (!x.due || d.dueDate < x.due)) x.due = d.dueDate;
+      });
+      return Object.values(m);
+    }
+    function lastPayDate(cid) {
+      let best = '';
+      state.debts.forEach(d => { if (d.customerId === cid) d.payments.forEach(p => { if (p.kind === 'pay' && String(p.date) > best) best = p.date; }); });
+      return best;
+    }
+    function showAnswer(title, say, rowsHtml) {
+      window.__say = say;
+      openModal(`<div class="modal-head"><h3>${escapeHtml(title)}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
+        <p style="margin-bottom:10px;line-height:1.9;white-space:pre-wrap">${escapeHtml(say)}</p>${rowsHtml || ''}
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="speak(window.__say)">🔊 اسمعها</button><button type="button" class="btn btn-primary" style="flex:1" onclick="openVoice()">🎤 سؤال تاني</button></div>`);
+      speak(say);
+    }
+    function listRows(arr) {
+      return arr.map(r => `<div style="padding:9px;border:1px solid var(--border-color);border-radius:12px;margin-bottom:6px;cursor:pointer" onclick="openStatement('${r.id}')"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:700"><span>${escapeHtml(r.name)}</span><span>${formatMoney(r.total)}</span></div><div style="font-size:11px;color:var(--text-secondary)">${r.sub || ''}</div></div>`).join('');
+    }
+    function buildSnapshot() {
+      const rows = [];
+      state.customers.forEach(c => {
+        const ds = state.debts.filter(d => d.customerId === c.id && Number(d.remaining) > 0);
+        if (!ds.length) return;
+        rows.push({ n: c.name, ph: c.phone || '', lim: c.creditLimit || 0, d: ds.map(d => ({ dir: d.dir, cat: d.category, rem: d.remaining, orig: d.originalAmount, due: d.dueDate, note: (d.notes || '').slice(0, 60), pay: d.payments.filter(p => p.kind === 'pay').slice(-3).map(p => [p.date, p.amount]) })) });
+      });
+      rows.sort((a, b) => b.d.reduce((s, x) => s + x.rem, 0) - a.d.reduce((s, x) => s + x.rem, 0));
+      return rows.slice(0, 120);
+    }
+    async function askAI(q) {
+      const a = aiCfg();
+      if (!a.key || a.mode === 'off') return null;
+      window.__chat = window.__chat || [];
+      try {
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': a.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({
+            model: a.model || 'claude-haiku-5-5', max_tokens: 700,
+            system: 'أنت مساعد ذكي داخل تطبيق دفتر ديون لمحل كمبيوتر وموبايلات. بيانات الدفتر الحالية JSON فيها العملاء وديونهم المفتوحة. dir=in معناها دين لصاحب المحل عند العميل، و dir=out معناها دين على صاحب المحل لمورد. المبالغ بالجنيه المصري. جاوب بالعامية المصرية بإيجاز ودقة من البيانات فقط، ولو المعلومة مش موجودة قول كده بصراحة. ما تخترعش أرقام. لو السؤال حسابي احسبه بعناية. تاريخ اليوم: ' + localToday() + '\nالبيانات:\n' + JSON.stringify(buildSnapshot()),
+            messages: window.__chat.slice(-6).concat([{ role: 'user', content: q }])
+          })
+        });
+        if (!r.ok) return null;
+        const j = await r.json();
+        const t = (j.content || []).map(x => x.text || '').join('').trim();
+        if (t) { window.__chat.push({ role: 'user', content: q }, { role: 'assistant', content: t }); window.__chat = window.__chat.slice(-8); }
+        return t || null;
+      } catch (e) { return null; }
+    }
+    function rulesAnswer(p, c) {
+      const s = p.s, sum = a => a.reduce((t, d) => t + Number(d.remaining || 0), 0), today = localToday();
       const dir = p.nt.includes('عليا') || p.nt.includes('مورد') ? 'out' : (p.nt.includes('ليا') ? 'in' : currentDir);
+      const pron = p.nt.some(t => /^(و|ف)?(هو|هي|بتاعه|بتاعها|له|ليه|لها|عليه|عليها)$/.test(t));
+      if (!c && pron && window.__ctxCust) c = state.customers.find(x => x.id === window.__ctxCust) || null;
       if (c) {
+        window.__ctxCust = c.id;
         const mine = state.debts.filter(d => d.customerId === c.id);
         const inD = mine.filter(d => d.dir === 'in' && d.remaining > 0), outD = mine.filter(d => d.dir === 'out' && d.remaining > 0);
-        let say = '';
-        if (!inD.length && !outD.length) say = `مفيش ديون مفتوحة على ${c.name}`;
-        else {
-          if (inD.length) {
-            say += `${c.name} عليه ${sayMoney(sum(inD))} في ${inD.length > 1 ? inD.length + ' ديون' : 'دين'}. `;
-            const nx = inD.filter(d => d.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
-            if (nx) say += `أقرب استحقاق ${nx.dueDate}. `;
-          }
-          if (outD.length) say += `وانت عليك له ${sayMoney(sum(outD))}. `;
-        }
         const pays = []; mine.forEach(d => d.payments.forEach(x => { if (x.kind === 'pay') pays.push(x); }));
         pays.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-        if (pays[0]) say += `آخر دفعة ${sayMoney(pays[0].amount)} بتاريخ ${pays[0].date}.`;
+        let say = '';
+        if (/ (اخر|اخره|اخرها) (دفعه|سداد|مره) /.test(s) || / دفع امتي /.test(s)) say = pays[0] ? `آخر دفعة من ${c.name} كانت ${sayMoney(pays[0].amount)} بتاريخ ${pays[0].date}.` : `${c.name} لسه ما دفعش أي دفعة.`;
+        else if (/ (امتي|استحقاق|ميعاد|معاد) /.test(s)) {
+          const ds = inD.concat(outD).filter(d => d.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+          say = ds.length ? ds.slice(0, 4).map(d => `${d.category} ${sayMoney(Number(d.remaining))} يوم ${d.dueDate}`).join('، ') : 'مفيش تواريخ استحقاق مسجلة.';
+        } else {
+          if (!inD.length && !outD.length) say = `مفيش ديون مفتوحة على ${c.name}.`;
+          else {
+            if (inD.length) { say += `${c.name} عليه ${sayMoney(sum(inD))} في ${inD.length > 1 ? inD.length + ' ديون' : 'دين'}. `; const nx = inD.filter(d => d.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0]; if (nx) say += `أقرب استحقاق ${nx.dueDate}. `; }
+            if (outD.length) say += `وانت عليك له ${sayMoney(sum(outD))}. `;
+          }
+          if (pays[0]) say += `آخر دفعة ${sayMoney(pays[0].amount)} بتاريخ ${pays[0].date}.`;
+        }
         const rows = inD.concat(outD).map(d => `<div style="padding:8px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:6px;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${d.dir === 'out' ? '⬅️ عليك — ' : ''}${escapeHtml(d.category)}${d.notes ? ' · ' + escapeHtml(d.notes) : ''}</span><strong>${formatMoney(d.remaining)}</strong></div><div style="font-size:11px;color:var(--text-secondary)">استحقاق ${d.dueDate || '-'}</div></div>`).join('');
-        window.__say = say;
         const first = inD.concat(outD)[0] || mine[0];
-        openModal(`<div class="modal-head"><h3>${escapeHtml(c.name)}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
-          <p style="margin-bottom:10px;line-height:1.8">${escapeHtml(say)}</p>${rows}
-          <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn btn-outline" style="flex:1" onclick="speak(window.__say)">🔊 اسمعها</button>${first ? `<button type="button" class="btn btn-primary" style="flex:1" onclick="openStatement('${first.id}')">كشف الحساب</button>` : ''}</div>`);
-        speak(say);
-        return;
+        showAnswer(c.name, say, rows + (first ? `<button type="button" class="btn btn-outline" style="width:100%;margin-top:4px" onclick="openStatement('${first.id}')">كشف الحساب الكامل</button>` : ''));
+        return true;
       }
-      if (/ متاخر/.test(s)) {
-        const today = localToday(), g = {};
+      const agg = aggregate(dir), word = dir === 'out' ? 'جهات' : 'عملاء';
+      if (/ (اكبر|اكتر|اعلي|اكثر) (مدين|مديون|المدينين|واحد|عميل|العملاء|الموردين) /.test(s) || / اكبر المدينين /.test(s)) {
+        const top = agg.sort((a, b) => b.total - a.total).slice(0, 5);
+        showAnswer(dir === 'out' ? 'أكبر الجهات اللي عليك لها' : 'أكبر المدينين', top.length ? `أكبر ${top.length}: ` + top.map(x => `${x.name} ${sayMoney(x.total)}`).join('، ') : 'مفيش ديون مفتوحة.', listRows(top.map(x => ({ ...x, sub: `${x.n} دين` }))));
+        return true;
+      }
+      if (/ (دفعش|مدفعش|مسددش|سددش|دفعوش|مادفعش) /.test(s)) {
+        let days = 30; const sp = numSpans(p.nt);
+        for (const x of sp) { const u = p.nt[x.e] || ''; if (/^(يوم|ايام)$/.test(u)) days = x.v; else if (/^(اسبوع|اسابيع)$/.test(u)) days = 7 * x.v; else if (/^(شهر|شهور|اشهر)$/.test(u)) days = 30 * x.v; }
+        if (/ شهر /.test(s) && !sp.length) days = 30; else if (/ اسبوع /.test(s) && !sp.length) days = 7;
+        const lim = new Date(new Date(today).getTime() - days * 864e5).toISOString().slice(0, 10);
+        const res = agg.filter(x => { const lp = lastPayDate(x.cid); return !lp || lp < lim; }).sort((a, b) => b.total - a.total);
+        showAnswer(`ما دفعوش من ${days} يوم`, res.length ? `${res.length} ${word} ما دفعوش من ${days} يوم: ` + res.slice(0, 5).map(x => `${x.name} ${sayMoney(x.total)}`).join('، ') : 'الكل دفع في الفترة دي.', listRows(res.map(x => ({ ...x, sub: 'آخر دفعة: ' + (lastPayDate(x.cid) || 'لا يوجد') }))));
+        return true;
+      }
+      if (/ (مستحق|استحقاق|هيستحق|يستحق|مستحقه) /.test(s) && !/متاخر/.test(s)) {
+        const W = / بكره | بكرا /.test(s) ? 1 : / (الاسبوع|اسبوع) /.test(s) ? 7 : / الشهر /.test(s) ? 30 : / (النهارده|النهاردا|اليوم) /.test(s) ? 0 : 7;
+        const end = new Date(new Date(today).getTime() + W * 864e5).toISOString().slice(0, 10);
+        const res = agg.filter(x => x.list.some(d => d.dueDate && d.dueDate >= today && d.dueDate <= end)).sort((a, b) => a.due.localeCompare(b.due));
+        showAnswer(W === 0 ? 'مستحق النهارده' : `مستحق خلال ${W} يوم`, res.length ? `${res.length} ${word}: ` + res.slice(0, 5).map(x => `${x.name} ${sayMoney(x.total)}`).join('، ') : 'مفيش حد مستحق في الفترة دي.', listRows(res.map(x => ({ ...x, sub: 'أقرب استحقاق ' + x.due }))));
+        return true;
+      }
+      if (p.amount && / (اكتر من|اكثر من|فوق|اعلي من) /.test(s)) {
+        const res = agg.filter(x => x.total > p.amount).sort((a, b) => b.total - a.total);
+        showAnswer(`أكتر من ${p.amount}`, res.length ? `${res.length} ${word}: ` + res.slice(0, 5).map(x => `${x.name} ${sayMoney(x.total)}`).join('، ') : 'مفيش حد عدّى المبلغ ده.', listRows(res.map(x => ({ ...x, sub: `${x.n} دين` }))));
+        return true;
+      }
+      if (/متاخر/.test(s)) {
+        const g = {};
         state.debts.filter(d => d.dir === dir && Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).forEach(d => { g[d.customerId] = g[d.customerId] || { n: d.customer, t: 0 }; g[d.customerId].t += Number(d.remaining); });
         const l = Object.values(g).sort((a, b) => b.t - a.t);
         speak(l.length ? `${dir === 'out' ? 'عليك مستحقات متأخرة لـ' : 'عندك'} ${l.length} ${dir === 'out' ? 'جهات' : 'متأخرين'}: ` + l.slice(0, 3).map(x => `${x.n} ${sayMoney(x.t)}`).join('، ') : 'مفيش حد متأخر');
         setDirUi(dir); openOverdueList();
-        return;
+        return true;
+      }
+      if (/ (الشهر|شهر) /.test(s) && / (اتحصل|المحصل|حصلنا|اتسدد|المسدد|سددوا) /.test(s)) {
+        const mth = today.slice(0, 7); let tot = 0;
+        state.debts.filter(d => d.dir === dir).forEach(d => d.payments.forEach(x => { if (x.kind === 'pay' && String(x.date).slice(0, 7) === mth) tot += x.amount; }));
+        showAnswer('هذا الشهر', `${dir === 'out' ? 'اتسدد' : 'اتحصل'} الشهر ده ${sayMoney(tot)}.`);
+        return true;
       }
       if (/ (النهارده|النهاردا|اليوم|اتحصل|المحصل|المسدد) /.test(s)) {
-        const t = localToday();
         let tot = 0, n = 0;
-        state.debts.filter(d => d.dir === dir).forEach(d => d.payments.forEach(x => { if (x.kind === 'pay' && x.date === t) { tot += x.amount; n++; } }));
+        state.debts.filter(d => d.dir === dir).forEach(d => d.payments.forEach(x => { if (x.kind === 'pay' && x.date === today) { tot += x.amount; n++; } }));
         speak(n ? `${dir === 'out' ? 'اتسدد' : 'اتحصل'} النهارده ${sayMoney(tot)} في ${n} ${n > 1 ? 'عمليات' : 'عملية'}` : 'لسه مفيش حاجة النهارده');
         setDirUi(dir); openCollectedList();
-        return;
+        return true;
+      }
+      const catHit = state.categories.filter(x => x !== 'الكل').find(x => { const n = vNorm(x); return n && s.includes(' ' + n + ' '); });
+      if (catHit && p.nt.some(t => /^(كام|كم|ديون|اجمالي|مجموع)$/.test(t))) {
+        const ds = state.debts.filter(d => d.dir === dir && d.category === catHit && Number(d.remaining) > 0);
+        showAnswer(catHit, `ديون قسم ${catHit}: ${sayMoney(sum(ds))} في ${ds.length} دين.`);
+        return true;
       }
       if (/ (اجمالي|مجموع|ملخص|الصافي|كل الديون|عليا|ليا) /.test(s) || p.nt.some(t => /^(كام|كم)$/.test(t))) {
         const i = sum(state.debts.filter(d => d.dir === 'in')), o = sum(state.debts.filter(d => d.dir === 'out'));
-        const say = `ليك ${sayMoney(i)}، وعليك ${sayMoney(o)}، والصافي ${sayMoney(i - o)}`;
-        window.__say = say;
-        openModal(`<div class="modal-head"><h3>ملخص الديون</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
-          <p style="line-height:2">ليك: <strong style="color:var(--success)">${formatMoney(i)}</strong><br>عليك: <strong style="color:var(--danger)">${formatMoney(o)}</strong><br>الصافي: <strong>${formatMoney(i - o)}</strong></p>
-          <button type="button" class="btn btn-outline" style="width:100%;margin-top:8px" onclick="speak(window.__say)">🔊 اسمعها</button>`);
-        speak(say);
-        return;
+        showAnswer('ملخص الديون', `ليك ${sayMoney(i)}، وعليك ${sayMoney(o)}، والصافي ${sayMoney(i - o)}.`);
+        return true;
       }
-      showToast('ما فهمتش الأمر، جرّب واحد من الأمثلة');
+      return false;
+    }
+    async function voiceQuery(p, c) {
+      const a = aiCfg(), aiOk = a.mode !== 'off' && a.key;
+      const viaAI = async () => {
+        openModal('<div style="text-align:center;padding:26px 10px"><div class="vbars"><span></span><span></span><span></span><span></span><span></span></div><p>بفكّر... 🤔</p></div>');
+        const ans = await askAI(p.raw);
+        if (ans) { showAnswer('المساعد الذكي', ans); return true; }
+        closeModal();
+        return false;
+      };
+      if (aiOk && a.mode === 'all' && await viaAI()) return;
+      if (rulesAnswer(p, c)) return;
+      if (aiOk && a.mode === 'fallback' && await viaAI()) return;
+      showToast(aiOk ? 'مقدرتش أجاوب، جرّب صياغة تانية أو اتأكد من الإنترنت' : 'ما فهمتش السؤال، جرّب واحد من الأمثلة');
+    }
+
+    /* ===== محرك الصوت ===== */
+    let VS = null, srHooked = false, audioCtx = null;
+    const SRP = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SpeechRecognition;
+    function beep(f, d) {
+      try {
+        const C = window.AudioContext || window.webkitAudioContext;
+        audioCtx = audioCtx || new C();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; g.gain.value = 0.08;
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+    function webSpeak(text) {
+      try {
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
+        if (v) u.voice = v;
+        u.lang = (v && v.lang) || 'ar-SA';
+        speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function speak(text, force) {
+      text = String(text || '');
+      if (!text || (!force && !voiceCfg().reply)) return;
+      const T = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+      if (T) {
+        try { T.stop(); } catch (e) {}
+        Promise.resolve(T.speak({ text, lang: 'ar-SA', rate: 1.0, pitch: 1.0, volume: 1.0 })).catch(() => webSpeak(text));
+      } else webSpeak(text);
+    }
+    window.speak = speak;
+    function bestAlt(alts) {
+      let best = alts[0], bs = -1;
+      alts.forEach(a => { const p = parseVoice(a); const sc = (p.cands.length ? 3 + p.cands[0].sc / 20 : 0) + (p.amount ? 2 : 0) + (p.intent !== 'query' ? 1 : 0); if (sc > bs) { bs = sc; best = a; } });
+      return best;
+    }
+    function setVoiceUi(st) {
+      const b = document.getElementById('vbars'), s = document.getElementById('voiceStatus'), m = document.getElementById('voiceMain');
+      if (!b) return;
+      b.classList.toggle('off', st !== 'listening');
+      if (s) s.textContent = st === 'listening' ? 'بسمعك... كمّل كلامك براحتك 🎧' : 'اضغط الميكروفون وكلّمني';
+      if (m) m.textContent = st === 'listening' ? '⏹ خلصت — نفّذ' : '🎤 ابدأ';
+    }
+    function renderLive() {
+      const l = document.getElementById('voiceLive');
+      if (!l || !VS) return;
+      l.innerHTML = escapeHtml(VS.final) + (VS.partial ? ' <span style="opacity:.6">' + escapeHtml(VS.partial) + '</span>' : '');
+    }
+    function commitPartial() { if (VS && VS.partial) { VS.final = (VS.final + ' ' + VS.partial).trim(); VS.segAlts = VS.alts; VS.partial = ''; renderLive(); } }
+    async function startNative() {
+      const SR = SRP();
+      try { await SR.start({ language: 'ar-EG', maxResults: 5, partialResults: true, popup: false }); }
+      catch (e) { await popupFallback(); }
+    }
+    async function popupFallback() {
+      const SR = SRP();
+      if (!VS) return;
+      VS.active = false; clearInterval(VS.timer);
+      try {
+        const r = await SR.start({ language: 'ar-EG', maxResults: 5, partialResults: false, popup: true, prompt: 'اتكلم دلوقتي' });
+        const m = r && r.matches;
+        if (m && m.length) { voiceRun(bestAlt(m)); return; }
+      } catch (e) {}
+      setVoiceUi('idle');
+      const st = document.getElementById('voiceStatus'); if (st) st.textContent = 'ما سمعتش حاجة، جرّب تاني أو اكتب';
+    }
+    async function voiceStart() {
+      voiceStop(true);
+      VS = { active: true, final: '', partial: '', alts: [], segAlts: null, lastChange: Date.now(), t0: Date.now() };
+      setVoiceUi('listening'); renderLive();
+      beep(880, 0.1);
+      const SR = SRP();
+      if (SR) {
+        try {
+          const perm = await SR.requestPermissions();
+          if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') { showToast('لازم تسمح بالميكروفون من إعدادات الموبايل'); voiceStop(true); return; }
+          if (!srHooked) {
+            srHooked = true;
+            SR.addListener('partialResults', d => {
+              if (!VS || !VS.active || !d.matches || !d.matches.length) return;
+              VS.alts = d.matches; VS.partial = d.matches[0]; VS.lastChange = Date.now(); renderLive();
+            });
+            SR.addListener('listeningState', d => {
+              if (VS && VS.active && d.status === 'stopped') { commitPartial(); setTimeout(() => { if (VS && VS.active) startNative(); }, 250); }
+            });
+          }
+          await startNative();
+        } catch (e) { await popupFallback(); return; }
+      } else {
+        const W = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!W) { showToast('الصوت غير متاح هنا، اكتب الأمر'); voiceStop(true); return; }
+        const r = new W(); r.lang = 'ar-EG'; r.continuous = true; r.interimResults = true;
+        r.onresult = e => {
+          let f = '', i = '';
+          for (let k = 0; k < e.results.length; k++) (e.results[k].isFinal ? (f += e.results[k][0].transcript + ' ') : (i += e.results[k][0].transcript));
+          VS.final = f.trim(); VS.partial = i; VS.lastChange = Date.now(); renderLive();
+        };
+        r.onend = () => { if (VS && VS.active) { try { r.start(); } catch (e) {} } };
+        VS.web = r;
+        try { r.start(); } catch (e) {}
+      }
+      VS.timer = setInterval(() => {
+        if (!VS || !VS.active) return;
+        const sil = voiceCfg().silence * 1000, has = VS.final || VS.partial, idle = Date.now() - VS.lastChange;
+        if (has && sil && idle > sil) voiceSendLive();
+        else if (!has && Date.now() - VS.t0 > 15000) { voiceStop(); const st = document.getElementById('voiceStatus'); if (st) st.textContent = 'ما سمعتش حاجة، جرّب تاني'; }
+      }, 400);
+    }
+    function voiceStop(silent) {
+      if (!VS) return;
+      const was = VS.active;
+      VS.active = false;
+      clearInterval(VS.timer);
+      try { const SR = SRP(); if (SR && SR.stop) SR.stop(); } catch (e) {}
+      try { if (VS.web) VS.web.stop(); } catch (e) {}
+      if (was && !silent) beep(520, 0.08);
+      setVoiceUi('idle');
+    }
+    window.voiceToggle = function() { if (VS && VS.active) voiceSendLive(); else voiceStart(); };
+    window.voiceSendLive = function() {
+      if (!VS) return;
+      commitPartial();
+      const single = !VS.final.includes(' ') || true;
+      let t = VS.final.trim();
+      const alts = VS.segAlts, one = alts && alts.length > 1 && alts[0] === t;
+      voiceStop();
+      if (!t) { const st = document.getElementById('voiceStatus'); if (st) st.textContent = 'ما سمعتش حاجة، جرّب تاني'; return; }
+      if (one) t = bestAlt(alts);
+      voiceRun(t);
+    };
+    window.voiceClose = function() { voiceStop(true); closeModal(); };
+    window.openVoice = function() {
+      openModal(`<div class="modal-head"><h3>🎙️ المساعد الصوتي</h3><button type="button" class="icon-btn" onclick="voiceClose()">✕</button></div>
+        <div class="vbars off" id="vbars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <p id="voiceStatus" style="text-align:center;color:var(--text-secondary);margin:4px 0 8px">اضغط الميكروفون وكلّمني</p>
+        <div id="voiceLive" style="min-height:54px;padding:10px;border-radius:14px;background:var(--bg-elevated);line-height:1.8;text-align:center;margin-bottom:10px"></div>
+        <div style="display:flex;gap:8px;margin-bottom:10px"><button type="button" id="voiceMain" class="btn btn-primary" style="flex:1;padding:13px;font-size:15px" onclick="voiceToggle()">🎤 ابدأ</button></div>
+        <div class="form-group"><input id="voiceText" class="input" placeholder="أو اكتب سؤالك أو أمرك هنا" /></div>
+        <button type="button" class="btn btn-outline" style="width:100%;padding:10px" onclick="voiceRun(document.getElementById('voiceText').value)">نفّذ المكتوب</button>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:10px;line-height:1.9">جرّب:<br>• سجل على أحمد خمسمية جنيه آجل صيانة لحد آخر الشهر<br>• أحمد سدد 200 / سددت لمورد الشاشات 1000<br>• كام على أحمد؟ وآخر دفعة؟ / مين المتأخرين؟<br>• مين ما دفعش من شهر؟ / مين مستحق الأسبوع ده؟<br>• مين عليه أكتر من 2000؟ / أكبر المدينين</div>`);
+      voiceStart();
+    };
+
+    function applyMic() {
+      const c = micCfg(), b = document.getElementById('micFab');
+      if (!b) return;
+      b.classList.toggle('hidden', c.pos === 'hidden');
+      const sz = { s: 44, m: 54, l: 66 }[c.size] || 54;
+      b.style.height = sz + 'px'; b.style.width = (c.shape === 'pill' ? Math.round(sz * 2.2) : sz) + 'px';
+      b.style.borderRadius = { circle: '50%', round: '18px', pill: '999px' }[c.shape] || '50%';
+      b.style.fontSize = (c.shape === 'pill' ? 14 : Math.round(sz * 0.44)) + 'px';
+      b.textContent = c.shape === 'pill' ? '🎤 اسأل' : '🎤';
+      b.style.background = { accent: 'var(--accent)', green: '#10b981', blue: '#3b82f6', red: '#ef4444', dark: '#1f2937' }[c.color] || 'var(--accent)';
+      b.style.color = c.color === 'dark' ? '#fff' : '#111';
+      ['left', 'right', 'top', 'bottom', 'transform'].forEach(k => { b.style[k] = ''; });
+      if (c.pos === 'bl') { b.style.left = '14px'; b.style.bottom = '88px'; }
+      else if (c.pos === 'br') { b.style.right = '14px'; b.style.bottom = '88px'; }
+      else if (c.pos === 'bc') { b.style.left = '50%'; b.style.transform = 'translateX(-50%)'; b.style.bottom = '88px'; }
+      else if (c.pos === 'ml') { b.style.left = '14px'; b.style.top = '50%'; }
+      else if (c.pos === 'mr') { b.style.right = '14px'; b.style.top = '50%'; }
+    }
+
+    const DEF_REP = { phone: '00201020242976', dir: 'in', minDays: 0, max: 15, incPhone: false, daily: false, time: '09:00', tpl: 'تقرير المتأخرين — {المتجر}\nالتاريخ: {التاريخ}\nعدد المتأخرين: {العدد}\nإجمالي المتأخر: {الإجمالي}\n\n{القائمة}' };
+    const repCfg = () => ({ ...DEF_REP, ...(state.report || {}) });
+    function buildReport() {
+      const r = repCfg(), today = localToday(), g = {};
+      state.debts.filter(d => (r.dir === 'both' || d.dir === r.dir) && Number(d.remaining) > 0 && d.dueDate && d.dueDate <= today).forEach(d => {
+        const days = Math.floor((new Date(today) - new Date(d.dueDate)) / 864e5);
+        if (days < r.minDays) return;
+        const k = d.dir + d.customerId;
+        const x = g[k] = g[k] || { n: d.customer, ph: d.phone, t: 0, days: 0, dir: d.dir };
+        x.t += Number(d.remaining); x.days = Math.max(x.days, days);
+      });
+      const list = Object.values(g).sort((a, b) => b.days - a.days || b.t - a.t);
+      if (!list.length) return { n: 0, text: null };
+      const total = list.reduce((s, x) => s + x.t, 0);
+      const lines = list.slice(0, r.max).map(x => `• ${x.dir === 'out' ? '(عليك) ' : ''}${x.n} — ${formatMoney(x.t)} — ${x.days > 0 ? 'متأخر ' + x.days + ' يوم' : 'مستحق اليوم'}${r.incPhone && x.ph ? ' — ' + x.ph : ''}`).join('\n') + (list.length > r.max ? `\n… و${list.length - r.max} آخرين` : '');
+      return { n: list.length, text: fillTpl(r.tpl, { 'المتجر': state.branding.name, 'التاريخ': today, 'العدد': list.length, 'الإجمالي': formatMoney(total), 'القائمة': lines }) };
+    }
+    window.sendOverdueReport = function() {
+      const b = buildReport();
+      if (!b.text) { showToast('مفيش متأخرين دلوقتي 🎉'); return; }
+      openExternal(`https://wa.me/${waPhone(repCfg().phone)}?text=${encodeURIComponent(b.text)}`);
+    };
+    function renderDevFooter() {
+      const el = document.getElementById('devLogo');
+      if (!el) return;
+      el.innerHTML = state.branding.logoDataUrl
+        ? `<img src="${state.branding.logoDataUrl}" alt="logo" style="width:64px;height:64px;border-radius:16px;object-fit:cover" />`
+        : '<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0b1120"/><rect x="4" y="4" width="56" height="56" rx="13" fill="none" stroke="url(#lg)" stroke-width="2.5"/><path d="M20 16h13a8 8 0 0 1 0 16H20zM20 32h15a8.5 8.5 0 0 1 0 17H20z" fill="url(#lg)"/></svg>';
     }
 
     function debtSorter(a, b) {
@@ -1950,7 +2276,7 @@
           <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${dl > 0 ? 'متأخر ' + dl + ' يوم' : 'مستحق اليوم'} · ${g.n} دين${g.phone ? ' · ' + escapeHtml(g.phone) : ''}</div></div>`;
       }).join('');
       openModal(`<div class="modal-head"><h3>${out ? 'مستحقات عليك متأخرة / اليوم' : 'العملاء المتأخرين / المستحقين اليوم'}</h3><button type="button" class="icon-btn" onclick="closeModal()">✕</button></div>
-        ${list.length ? `<p style="margin-bottom:10px">الإجمالي: <strong style="color:var(--danger)">${formatMoney(sum)}</strong> — ${list.length} ${out ? 'جهة' : 'عميل'}</p>${rows}` : '<p style="text-align:center;padding:20px">مفيش حد متأخر 🎉</p>'}`);
+        ${list.length ? `<p style="margin-bottom:10px">الإجمالي: <strong style="color:var(--danger)">${formatMoney(sum)}</strong> — ${list.length} ${out ? 'جهة' : 'عميل'}</p>${rows}<button type="button" class="btn btn-whatsapp" style="width:100%;padding:11px" onclick="sendOverdueReport()">📤 أرسل التقرير على واتساب</button>` : '<p style="text-align:center;padding:20px">مفيش حد متأخر 🎉</p>'}`);
     };
 
     let currentDir = 'in';
@@ -2011,6 +2337,11 @@
           const at = new Date(); at.setHours(9, 0, 0, 0);
           if (at <= now) at.setDate(at.getDate() + 1);
           list.push({ id: 2, title: state.branding.name + ' — ديون عليك متأخرة', body: `${od2} دين عليك متأخر بإجمالي ${formatMoney(od2Sum)}`, schedule: { at } });
+        }
+        const rp = repCfg();
+        if (rp.daily) {
+          const hm = String(rp.time || '09:00').split(':').map(Number);
+          list.push({ id: 3, title: state.branding.name + ' — تقرير المتأخرين', body: 'اضغط لإرساله على واتساب', schedule: { on: { hour: hm[0] || 0, minute: hm[1] || 0 }, allowWhileIdle: true }, extra: { report: true } });
         }
         if (list.length) await ln.schedule({ notifications: list });
       } catch (e) {}
@@ -2256,6 +2587,7 @@
       renderDebts();
       renderLogs();
       if (state.branding.welcome) showToast(state.branding.welcome);
+      if (window.__pendingReport) { window.__pendingReport = false; setTimeout(sendOverdueReport, 900); }
       if (state.debts.length && (!state.lastBackup || Date.now() - new Date(state.lastBackup) > 7 * 864e5)) {
         setTimeout(() => showToast('مر أكثر من أسبوع على آخر نسخة احتياطية 💾'), 5200);
       }
@@ -2265,9 +2597,17 @@
     document.querySelectorAll('[data-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetTab = btn.dataset.tab;
-        ['tabHome', 'tabAdd', 'tabLedger', 'tabBackup', 'tabSettings'].forEach(id => {
+        const ORD = ['tabHome', 'tabLedger', 'tabAdd', 'tabBackup', 'tabSettings'];
+        const prevTab = ORD.find(id => !document.getElementById(id).classList.contains('hidden'));
+        ORD.forEach(id => {
           document.getElementById(id).classList.toggle('hidden', id !== targetTab);
         });
+        if (prevTab !== targetTab) {
+          const te = document.getElementById(targetTab);
+          te.classList.remove('tab-in-l', 'tab-in-r'); void te.offsetWidth;
+          te.classList.add(ORD.indexOf(targetTab) > ORD.indexOf(prevTab) ? 'tab-in-l' : 'tab-in-r');
+          setTimeout(() => te.classList.remove('tab-in-l', 'tab-in-r'), 320);
+        }
         document.querySelectorAll('.nav-item').forEach(nav => {
           nav.classList.toggle('active', nav.dataset.tab === targetTab);
         });
@@ -2361,6 +2701,15 @@
       document.getElementById('setWelcome').value = state.branding.welcome || '';
       document.getElementById('setWaRemind').value = waReminderTpl();
       document.getElementById('setWaStatement').value = waStatementTpl();
+      const mc = micCfg(), vc = voiceCfg(), ac = aiCfg(), rc = repCfg();
+      document.getElementById('setMicPos').value = mc.pos; document.getElementById('setMicSize').value = mc.size;
+      document.getElementById('setMicShape').value = mc.shape; document.getElementById('setMicColor').value = mc.color;
+      document.getElementById('setVoiceSilence').value = String(vc.silence); document.getElementById('setVoiceReply').value = vc.reply ? '1' : '0';
+      document.getElementById('setAiMode').value = ac.mode; document.getElementById('setAiKey').value = ac.key; document.getElementById('setAiModel').value = ac.model;
+      document.getElementById('setRepPhone').value = rc.phone; document.getElementById('setRepDir').value = rc.dir;
+      document.getElementById('setRepMin').value = rc.minDays; document.getElementById('setRepMax').value = rc.max;
+      document.getElementById('setRepPhones').value = rc.incPhone ? '1' : '0'; document.getElementById('setRepTpl').value = rc.tpl;
+      document.getElementById('setRepDaily').value = rc.daily ? '1' : '0'; document.getElementById('setRepTime').value = rc.time;
       document.getElementById('setUsername').value = state.security.username;
       document.getElementById('setLoginPass').value = '';
       updateNotifyUi();
@@ -2422,7 +2771,7 @@
 
     // تصدير واستيراد JSON
     async function exportBackupJson() {
-      const ok = await saveFile(`brand-store-debts-${localToday()}.json`, JSON.stringify({ ...state, security: undefined }, null, 2), 'application/json');
+      const ok = await saveFile(`brand-store-debts-${localToday()}.json`, JSON.stringify({ ...state, security: undefined, ai: undefined }, null, 2), 'application/json');
       if (ok) { state.lastBackup = localToday(); saveState(); showToast('تم تصدير النسخة الاحتياطية'); }
     }
 
@@ -2515,6 +2864,8 @@
       document.getElementById('pinForm').classList.toggle('hidden', !pin);
       document.getElementById('loginForm').classList.toggle('hidden', pin);
       document.getElementById('bioBtn').classList.toggle('hidden', !(state.security.bio && NB()));
+      const w = document.getElementById('authStoreSub');
+      w.classList.remove('welcome-anim'); void w.offsetWidth; w.classList.add('welcome-anim');
     }
     function enterApp() { sessionStorage.setItem(SESSION_KEY, '1'); unlockApp(); }
     document.getElementById('pinForm').addEventListener('submit', async e => {
@@ -2572,25 +2923,82 @@
       showToast('رجعت الرسائل الافتراضية');
     });
     (function() {
-      const tabs = ['tabHome', 'tabLedger', 'tabAdd', 'tabBackup', 'tabSettings'];
-      let sx = 0, sy = 0, t0 = 0, ok = false;
+      const order = ['tabHome', 'tabLedger', 'tabBackup', 'tabSettings'];
+      const all = ['tabHome', 'tabLedger', 'tabAdd', 'tabBackup', 'tabSettings'];
+      let sx = 0, sy = 0, t0 = 0, mode = 0, cur = null;
       document.addEventListener('touchstart', e => {
-        ok = e.touches.length === 1 && !document.querySelector('.dragging') &&
-          document.getElementById('modalBackdrop').classList.contains('hidden') &&
-          !document.getElementById('mainApp').classList.contains('hidden') &&
-          !e.target.closest('input, select, textarea, .chips-row, details, .theme-swatches, #micFab');
-        if (ok) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); }
+        mode = 0;
+        if (e.touches.length !== 1) return;
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) return;
+        if (document.getElementById('mainApp').classList.contains('hidden')) return;
+        if (e.target.closest('input, select, textarea, .chips-row, details, .theme-swatches, #micFab, .dragging')) return;
+        const id = all.find(x => !document.getElementById(x).classList.contains('hidden'));
+        if (!order.includes(id)) return;
+        cur = document.getElementById(id);
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; t0 = Date.now(); mode = 1;
       }, { passive: true });
+      document.addEventListener('touchmove', e => {
+        if (!mode) return;
+        const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+        if (mode === 1) {
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) { mode = 2; cur.style.transition = 'none'; cur.style.willChange = 'transform, opacity'; }
+          else { if (Math.abs(dy) > 12) mode = 0; return; }
+        }
+        e.preventDefault();
+        const i = order.indexOf(cur.id), ok = order[i + (dx > 0 ? 1 : -1)] !== undefined;
+        cur.style.transform = `translateX(${dx * (ok ? 0.55 : 0.18)}px)`;
+        cur.style.opacity = String(Math.max(0.35, 1 - Math.abs(dx) / 520));
+      }, { passive: false });
       document.addEventListener('touchend', e => {
-        if (!ok) return;
-        ok = false;
-        const c = e.changedTouches[0], dx = c.clientX - sx, dy = c.clientY - sy;
-        if (Math.abs(dx) < 80 || Math.abs(dy) > 60 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - t0 > 700) return;
-        const cur = tabs.findIndex(id => !document.getElementById(id).classList.contains('hidden'));
-        const nx = cur + (dx > 0 ? 1 : -1);
-        if (nx < 0 || nx >= tabs.length) return;
-        document.querySelector('[data-tab="' + tabs[nx] + '"]').click();
+        if (mode !== 2) { mode = 0; return; }
+        mode = 0;
+        const c = e.changedTouches[0], dx = c.clientX - sx, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+        const el = cur, i = order.indexOf(el.id), nxt = order[i + (dx > 0 ? 1 : -1)];
+        const commit = nxt && (Math.abs(dx) > 60 || (v > 0.45 && Math.abs(dx) > 28));
+        el.style.transition = 'transform .18s ease-out, opacity .18s ease-out';
+        const reset = () => { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.willChange = ''; };
+        if (commit) {
+          el.style.transform = `translateX(${dx > 0 ? 70 : -70}px)`; el.style.opacity = '0';
+          setTimeout(() => { reset(); document.querySelector('[data-tab="' + nxt + '"]').click(); }, 150);
+        } else { el.style.transform = ''; el.style.opacity = ''; setTimeout(reset, 200); }
       }, { passive: true });
+    })();
+
+    document.getElementById('tabSettings').insertAdjacentHTML('beforeend', `<div id="devFooter" style="text-align:center;padding:24px 12px 34px;color:var(--text-secondary);font-size:13px;line-height:2.1">
+      <div id="devLogo" style="margin-bottom:10px"></div>
+      <div>تم تصميم البرنامج بواسطة <strong style="color:var(--text-primary)">براند ستور لخدمات التكنولوجيا</strong></div>
+      <div>م. علي فضل</div>
+      <div><a href="tel:01020242976" style="color:var(--accent);text-decoration:none">01020242976</a> - <a href="tel:01145490778" style="color:var(--accent);text-decoration:none">01145490778</a></div></div>`);
+    renderDevFooter();
+    document.getElementById('saveVoiceBtn').addEventListener('click', () => {
+      state.mic = { pos: document.getElementById('setMicPos').value, size: document.getElementById('setMicSize').value, shape: document.getElementById('setMicShape').value, color: document.getElementById('setMicColor').value };
+      state.voice = { silence: Number(document.getElementById('setVoiceSilence').value), reply: document.getElementById('setVoiceReply').value === '1' };
+      state.ai = { mode: document.getElementById('setAiMode').value, key: document.getElementById('setAiKey').value.trim(), model: document.getElementById('setAiModel').value.trim() || 'claude-haiku-5-5' };
+      saveState(); applyMic();
+      showToast('تم حفظ إعدادات الميكروفون والمساعد');
+    });
+    document.getElementById('testVoiceBtn').addEventListener('click', () => { beep(880, 0.12); speak('تمام، الصوت شغال والمساعد جاهز', true); });
+    document.getElementById('saveRepBtn').addEventListener('click', () => {
+      state.report = {
+        phone: document.getElementById('setRepPhone').value.trim() || DEF_REP.phone, dir: document.getElementById('setRepDir').value,
+        minDays: Math.max(0, Number(document.getElementById('setRepMin').value) || 0), max: Math.min(60, Math.max(1, Number(document.getElementById('setRepMax').value) || 15)),
+        incPhone: document.getElementById('setRepPhones').value === '1', tpl: document.getElementById('setRepTpl').value.trim() || DEF_REP.tpl,
+        daily: document.getElementById('setRepDaily').value === '1', time: document.getElementById('setRepTime').value || '09:00'
+      };
+      saveState(); populateSettingsFields();
+      showToast('تم حفظ إعدادات التقرير');
+    });
+    document.getElementById('resetRepBtn').addEventListener('click', () => { delete state.report; saveState(); populateSettingsFields(); showToast('رجعت الإعدادات الافتراضية'); });
+    document.getElementById('sendRepBtn').addEventListener('click', sendOverdueReport);
+    (function() {
+      const ln = LN();
+      if (ln && ln.addListener) ln.addListener('localNotificationActionPerformed', e => {
+        const x = e && e.notification && e.notification.extra;
+        if (x && x.report) {
+          if (!document.getElementById('mainApp').classList.contains('hidden')) sendOverdueReport();
+          else window.__pendingReport = true;
+        }
+      });
     })();
 
     // تهيئة أولية
