@@ -1977,12 +1977,23 @@
     function webSpeak(text) {
       try {
         if (!window.speechSynthesis) return;
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
-        if (v) u.voice = v;
-        u.lang = (v && v.lang) || 'ar-SA';
-        speechSynthesis.speak(u);
+        const go = () => {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang));
+          if (v) u.voice = v;
+          u.lang = (v && v.lang) || 'ar-SA';
+          u.volume = 1; u.rate = 1;
+          speechSynthesis.speak(u);
+          try { speechSynthesis.resume(); } catch (e) {}
+        };
+        if (speechSynthesis.getVoices().length) go();
+        else {
+          let done = false;
+          const f = () => { if (!done) { done = true; go(); } };
+          speechSynthesis.onvoiceschanged = f;
+          setTimeout(f, 700);
+        }
       } catch (e) {}
     }
     function speak(text, force) {
