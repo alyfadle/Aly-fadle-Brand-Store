@@ -17,11 +17,23 @@ jobs:
           java-version: 17
       - run: mkdir -p www && cp index.html www/
       - run: npm install
+      - name: Optional native TTS plugin
+        run: npm install --no-save --legacy-peer-deps @capacitor-community/text-to-speech@5 || echo "tts plugin skipped"
       - run: npx cap add android
       - run: |
-          sed -i 's#</manifest>#<uses-permission android:name="android.permission.USE_BIOMETRIC" /><uses-permission android:name="android.permission.READ_CONTACTS" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><queries><intent><action android:name="android.speech.RecognitionService" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#<uses-permission android:name="android.permission.USE_BIOMETRIC" /><uses-permission android:name="android.permission.READ_CONTACTS" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><queries><intent><action android:name="android.speech.RecognitionService" /></intent><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build APK (falls back to a build without the TTS plugin)
+        run: |
+          cd android
+          chmod +x gradlew
+          if ! ./gradlew assembleDebug; then
+            cd ..
+            rm -rf node_modules/@capacitor-community/text-to-speech
+            npx cap sync android
+            cd android
+            ./gradlew clean assembleDebug
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: brand-store-apk
