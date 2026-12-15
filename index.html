@@ -3147,7 +3147,13 @@
       saveState(); applyMic();
       showToast('تم حفظ إعدادات الميكروفون والمساعد');
     });
-    document.getElementById('testVoiceBtn').addEventListener('click', () => { beep(880, 0.12); speak('تمام، الصوت شغال والمساعد جاهز', true); });
+    document.getElementById('testVoiceBtn').addEventListener('click', () => {
+      beep(880, 0.12);
+      speak('تمام، الصوت شغال والمساعد جاهز', true);
+      const T = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+      const n = window.speechSynthesis ? speechSynthesis.getVoices().length : 0;
+      showToast(T ? 'محرك النطق: مدمج (Native)' : (window.speechSynthesis ? 'محرك النطق: المتصفح — أصوات متاحة: ' + n : 'النطق غير متاح على هذا الجهاز'));
+    });
     document.getElementById('saveRepBtn').addEventListener('click', () => {
       state.report = {
         phone: document.getElementById('setRepPhone').value.trim() || DEF_REP.phone, dir: document.getElementById('setRepDir').value,
