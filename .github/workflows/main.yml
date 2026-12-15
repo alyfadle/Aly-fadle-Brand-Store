@@ -17,21 +17,107 @@ jobs:
           java-version: 17
       - run: mkdir -p www && cp index.html www/
       - run: npm install
-      - name: Optional native TTS plugin
-        run: npm install --no-save --legacy-peer-deps @capacitor-community/text-to-speech@5 || echo "tts plugin skipped"
       - run: npx cap add android
       - run: |
           sed -i 's#</manifest>#<uses-permission android:name="android.permission.USE_BIOMETRIC" /><uses-permission android:name="android.permission.READ_CONTACTS" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><queries><intent><action android:name="android.speech.RecognitionService" /></intent><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries></manifest>#' android/app/src/main/AndroidManifest.xml
+      - name: Add built-in Arabic TTS plugin
+        run: |
+          D=android/app/src/main/java/com/brandstore/ledger
+          ls "$D"
+          cp "$D/MainActivity.java" /tmp/MainActivity.java.bak
+          cat > "$D/BsTtsPlugin.java" <<'EOF'
+          package com.brandstore.ledger;
+
+          import android.speech.tts.TextToSpeech;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.util.Locale;
+
+          @CapacitorPlugin(name = "BsTts")
+          public class BsTtsPlugin extends Plugin {
+              private TextToSpeech tts;
+              private boolean ready = false;
+
+              @Override
+              public void load() {
+                  tts = new TextToSpeech(getContext(), status -> {
+                      if (status == TextToSpeech.SUCCESS) {
+                          ready = true;
+                      }
+                  });
+              }
+
+              @PluginMethod
+              public void speak(PluginCall call) {
+                  String text = call.getString("text", "");
+                  if (tts == null || !ready) {
+                      call.reject("not_ready");
+                      return;
+                  }
+                  int r = tts.setLanguage(new Locale("ar"));
+                  if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                      call.reject("lang_missing");
+                      return;
+                  }
+                  tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "bs");
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void stop(PluginCall call) {
+                  if (tts != null) {
+                      tts.stop();
+                  }
+                  call.resolve();
+              }
+
+              @PluginMethod
+              public void status(PluginCall call) {
+                  JSObject o = new JSObject();
+                  o.put("ready", ready);
+                  int code = -3;
+                  if (ready) {
+                      code = tts.isLanguageAvailable(new Locale("ar"));
+                  }
+                  o.put("arCode", code);
+                  call.resolve(o);
+              }
+
+              @Override
+              protected void handleOnDestroy() {
+                  if (tts != null) {
+                      tts.shutdown();
+                  }
+              }
+          }
+          EOF
+          cat > "$D/MainActivity.java" <<'EOF'
+          package com.brandstore.ledger;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(BsTtsPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
       - run: npx cap sync android
       - name: Build APK (falls back to a build without the TTS plugin)
         run: |
           cd android
           chmod +x gradlew
           if ! ./gradlew assembleDebug; then
-            cd ..
-            rm -rf node_modules/@capacitor-community/text-to-speech
-            npx cap sync android
-            cd android
+            echo "TTS plugin build failed, retrying without it"
+            D=app/src/main/java/com/brandstore/ledger
+            cp /tmp/MainActivity.java.bak "$D/MainActivity.java"
+            rm -f "$D/BsTtsPlugin.java"
             ./gradlew clean assembleDebug
           fi
       - uses: actions/upload-artifact@v4
