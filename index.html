@@ -2154,10 +2154,17 @@
     function speak(text, force) {
       text = String(text || '');
       if (!text || (!force && !voiceCfg().reply)) return;
-      const T = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
-      if (T) {
-        try { T.stop(); } catch (e) {}
-        Promise.resolve(T.speak({ text, lang: 'ar-SA', rate: 1.0, pitch: 1.0, volume: 1.0 })).catch(() => webSpeak(text));
+      const PL = (window.Capacitor && window.Capacitor.Plugins) || {};
+      if (PL.BsTts) {
+        Promise.resolve(PL.BsTts.speak({ text, lang: 'ar' })).catch(e => {
+          showToast(String(e && (e.message || e)).includes('lang') ? 'الصوت العربي مش متحمّل على الموبايل (إعدادات الموبايل > تحويل النص إلى كلام)' : 'تعذر النطق');
+          webSpeak(text);
+        });
+        return;
+      }
+      if (PL.TextToSpeech) {
+        try { PL.TextToSpeech.stop(); } catch (e) {}
+        Promise.resolve(PL.TextToSpeech.speak({ text, lang: 'ar-SA', rate: 1.0, pitch: 1.0, volume: 1.0 })).catch(() => webSpeak(text));
       } else webSpeak(text);
     }
     window.speak = speak;
@@ -3147,12 +3154,22 @@
       saveState(); applyMic();
       showToast('تم حفظ إعدادات الميكروفون والمساعد');
     });
-    document.getElementById('testVoiceBtn').addEventListener('click', () => {
+    document.getElementById('testVoiceBtn').addEventListener('click', async () => {
       beep(880, 0.12);
+      const PL = (window.Capacitor && window.Capacitor.Plugins) || {};
+      if (PL.BsTts) {
+        try {
+          const st = await PL.BsTts.status();
+          if (!st.ready) { showToast('محرك النطق لسه بيجهز، جرّب تاني بعد ثانية'); return; }
+          if (st.arCode < 0) { showToast('الصوت العربي غير مثبت: افتح إعدادات الموبايل > تحويل النص إلى كلام وحمّل العربية'); return; }
+          speak('تمام، الصوت شغال والمساعد جاهز', true);
+          showToast('محرك النطق: مدمج — العربية متاحة');
+        } catch (e) { showToast('تعذر الاتصال بمحرك النطق'); }
+        return;
+      }
       speak('تمام، الصوت شغال والمساعد جاهز', true);
-      const T = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
       const n = window.speechSynthesis ? speechSynthesis.getVoices().length : 0;
-      showToast(T ? 'محرك النطق: مدمج (Native)' : (window.speechSynthesis ? 'محرك النطق: المتصفح — أصوات متاحة: ' + n : 'النطق غير متاح على هذا الجهاز'));
+      showToast(PL.TextToSpeech ? 'محرك النطق: إضافة خارجية' : (window.speechSynthesis ? 'محرك النطق: المتصفح — أصوات متاحة: ' + n : 'النطق غير متاح — محتاج النسخة الجديدة من التطبيق'));
     });
     document.getElementById('saveRepBtn').addEventListener('click', () => {
       state.report = {
